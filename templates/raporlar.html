@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Finansal Raporlar - ADG ERP{% endblock %}
+{% block content %}
+<div class="win-box">
+    <h3>Finansal ve İş Raporları</h3>
+    <div class="cards-grid">
+        <div class="card-item" style="border-left-color: #DC3545;">
+            <h4>Toplam Alacak (Carilerden Beklenen)</h4>
+            <p>{{ "%.2f"|format(toplam_alacak) }} TL</p>
+        </div>
+        <div class="card-item" style="border-left-color: #0056b3;">
+            <h4>Depodaki Ürünlerin Maliyet Değeri</h4>
+            <p>{{ "%.2f"|format(toplam_stok_maliyeti) }} TL</p>
+        </div>
+    </div>
+</div>
+
+<div class="win-box">
+    <h3>Ürün Satış Raporu (En Çok Satanlar)</h3>
+    <table class="win-table">
+        <tr>
+            <th>Ürün Adı</th>
+            <th>Toplam Satılan Adet</th>
+        </tr>
+        {% for e in en_cok_satanlar %}
+        <tr>
+            <td><b>{{ e.urun_adi }}</b></td>
+            <td>{{ e.toplam_adet }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="2" style="text-align: center; color: #666; padding: 20px;">Henüz satış kaydı bulunmamaktadır.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

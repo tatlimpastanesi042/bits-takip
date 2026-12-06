@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ cari.restoran_adi }} - Hesap Ekstresi{% endblock %}
+{% block content %}
+<a href="/cariler" class="win-btn" style="text-decoration: none; color: #000; display: inline-block; margin-bottom: 10px;">⬅ Cari Listesine Geri Dön</a>
+
+<div class="win-box">
+    <h3>{{ cari.restoran_adi }} - Cari Hesap Ekstresi</h3>
+    <p><b>Yetkili:</b> {{ cari.yetkili_kisi }} | <b>Telefon:</b> {{ cari.telefon }} | <b>Adres:</b> {{ cari.adres }}</p>
+    <h2 style="color: {% if cari.bakiye > 0 %}#DC3545{% else %}#28A745{% endif %}; margin: 5px 0 15px 0;">Güncel Bakiye (Borç): {{ "%.2f"|format(cari.bakiye) }} TL</h2>
+
+    <form method="GET" style="background: #EAE8EE; padding: 10px; border: 1px solid #CCC; display: flex; gap: 10px; align-items: flex-end;">
+        <div style="flex: 1;">
+            <label style="font-weight: bold;">Başlangıç Tarihi:</label>
+            <input type="date" name="baslangic" class="form-control" value="{{ request.args.get('baslangic', '') }}">
+        </div>
+        <div style="flex: 1;">
+            <label style="font-weight: bold;">Bitiş Tarihi:</label>
+            <input type="date" name="bitis" class="form-control" value="{{ request.args.get('bitis', '') }}">
+        </div>
+        <div>
+            <button type="submit" class="win-btn">Filtrele</button>
+            <a href="/cari_ekstre/{{ cari.id }}" class="win-btn" style="text-decoration: none; color: #000; margin-left: 5px;">Sıfırla</a>
+        </div>
+    </form>
+</div>
+
+<div class="win-box">
+    <h3>Yapılan İşlemler / Faturalar</h3>
+    <table class="win-table">
+        <tr>
+            <th>Tarih</th>
+            <th>Fatura Türü</th>
+            <th>Ödeme Tipi</th>
+            <th>Adet</th>
+            <th>Toplam Tutar</th>
+        </tr>
+        {% for s in satislar %}
+        <tr>
+            <td>{{ s.tarih }}</td>
+            <td><b>{{ s.fatura_turu }}</b></td>
+            <td>{{ s.odeme_tipi }}</td>
+            <td>{{ s.adet }}</td>
+            <td>{{ "%.2f"|format(s.toplam_tutar) }} TL</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" style="text-align: center; color: #666; padding: 20px;">Seçilen tarih aralığında işlem bulunamadı.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

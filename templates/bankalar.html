@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Banka Hesapları - ADG ERP{% endblock %}
+{% block content %}
+<div class="win-box">
+    <h3>Banka Hesapları ve İşlemleri (Toplam Banka Bakiyesi: <span style="color: #0056b3;">{{ "%.2f"|format(toplam_banka_bakiye) }} TL</span>)</h3>
+
+    <div style="display: flex; gap: 15px;">
+        <div style="flex: 1;">
+            <h4 style="color: #1A3452; border-bottom: 1px solid #ccc; padding-bottom: 3px;">Yeni Banka Hesabı Ekle</h4>
+            <form method="POST">
+                <input type="hidden" name="action" value="yeni_banka">
+                <div class="form-group">
+                    <label>Banka Adı:</label>
+                    <input type="text" name="banka_adi" class="form-control" required placeholder="Örn: Garanti BBVA">
+                </div>
+                <div class="form-group">
+                    <label>Hesap / Şube Adı:</label>
+                    <input type="text" name="hesap_adi" class="form-control" required placeholder="Örn: Merkez Şube Ticari">
+                </div>
+                <div class="form-group">
+                    <label>IBAN:</label>
+                    <input type="text" name="iban" class="form-control" placeholder="TR...">
+                </div>
+                <div class="form-group">
+                    <label>Açılış Bakiyesi:</label>
+                    <input type="number" step="0.01" name="bakiye" class="form-control" value="0.0">
+                </div>
+                <button type="submit" class="win-btn">Bankayı Kaydet</button>
+            </form>
+        </div>
+
+        <div style="flex: 1;">
+            <h4 style="color: #1A3452; border-bottom: 1px solid #ccc; padding-bottom: 3px;">Banka Para Yatırma / Çekme</h4>
+            <form method="POST">
+                <input type="hidden" name="action" value="para_islem">
+                <div class="form-group">
+                    <label>Banka Hesabı:</label>
+                    <select name="banka_id" class="form-control" required>
+                        <option value="">-- Banka Seçin --</option>
+                        {% for b in bankalar_listesi %}
+                        <option value="{{ b.id }}">{{ b.banka_adi }} - {{ b.hesap_adi }} (Bakiye: {{ "%.2f"|format(b.bakiye) }} TL)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>İşlem Türü:</label>
+                    <select name="islem_turu" class="form-control" required>
+                        <option value="GİRİŞ (Para Yatırma)">GİRİŞ (Para Yatırma / Tahsilat Gelen)</option>
+                        <option value="ÇIKIŞ (Para Çekme/Ödeme)">ÇIKIŞ (Para Çekme / Ödeme Gönderilen)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tutar (TL):</label>
+                    <input type="number" step="0.01" name="tutar" class="form-control" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Açıklama:</label>
+                    <input type="text" name="aciklama" class="form-control" required placeholder="Örn: Havale tahsilat">
+                </div>
+                <button type="submit" class="win-btn">İşlemi Kaydet</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="win-box">
+    <h3>Kayıtlı Banka Hesapları</h3>
+    <table class="win-table">
+        <tr>
+            <th>Banka Adı</th>
+            <th>Hesap Adı</th>
+            <th>IBAN</th>
+            <th>Güncel Bakiye</th>
+        </tr>
+        {% for b in bankalar_listesi %}
+        <tr>
+            <td><b>{{ b.banka_adi }}</b></td>
+            <td>{{ b.hesap_adi }}</td>
+            <td>{{ b.iban }}</td>
+            <td style="color: #0056b3; font-weight: bold;">{{ "%.2f"|format(b.bakiye) }} TL</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="win-box">
+    <h3>Banka Hesap Hareketleri</h3>
+    <table class="win-table">
+        <tr>
+            <th>Tarih</th>
+            <th>Banka Hesabı</th>
+            <th>İşlem Türü</th>
+            <th>Tutar</th>
+            <th>Açıklama</th>
+        </tr>
+        {% for h in hareketler_listesi %}
+        <tr>
+            <td>{{ h.tarih }}</td>
+            <td>{{ h.banka_adi }} ({{ h.hesap_adi }})</td>
+            <td style="font-weight: bold; color: {% if 'GİRİŞ' in h.islem_turu %}#28A745{% else %}#DC3545{% endif %};">{{ h.islem_turu }}</td>
+            <td>{{ "%.2f"|format(h.tutar) }} TL</td>
+            <td>{{ h.aciklama }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

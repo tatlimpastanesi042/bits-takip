@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Stok Yönetimi - ADG ERP{% endblock %}
+{% block content %}
+<div class="win-box">
+    <h3>Yeni Ürün / Stok Kartı Ekle</h3>
+    <form method="POST">
+        <div class="form-group">
+            <label>Ürün Adı:</label>
+            <input type="text" name="urun_adi" class="form-control" required placeholder="Örn: Saç Arası 16">
+        </div>
+        <div class="form-group">
+            <label>Birim:</label>
+            <input type="text" name="birim" class="form-control" placeholder="Örn: Adet / Kg / Paket">
+        </div>
+        <div class="form-group">
+            <label>Alış Fiyatı (TL):</label>
+            <input type="number" step="0.01" name="alis_fiyati" class="form-control" value="0.0">
+        </div>
+        <div class="form-group">
+            <label>Satış Fiyatı (TL):</label>
+            <input type="number" step="0.01" name="satis_fiyati" class="form-control" value="0.0">
+        </div>
+        <div class="form-group">
+            <label>Stok Miktarı:</label>
+            <input type="number" step="0.01" name="stok_miktari" class="form-control" value="0.0">
+        </div>
+        <button type="submit" class="win-btn">Stok Kartını Kaydet</button>
+    </form>
+</div>
+
+<div class="win-box">
+    <h3>Mevcut Stok Listesi</h3>
+    <table class="win-table">
+        <tr>
+            <th>ID</th>
+            <th>Ürün Adı</th>
+            <th>Birim</th>
+            <th>Alış Fiyatı</th>
+            <th>Satış Fiyatı</th>
+            <th>Stok Miktarı</th>
+        </tr>
+        {% for s in stoklar %}
+        <tr>
+            <td>{{ s.id }}</td>
+            <td><b>{{ s.urun_adi }}</b></td>
+            <td>{{ s.birim }}</td>
+            <td>{{ "%.2f"|format(s.alis_fiyati) }} TL</td>
+            <td>{{ "%.2f"|format(s.satis_fiyati) }} TL</td>
+            <td style="font-weight: bold; color: {% if s.stok_miktari > 0 %}#28A745{% else %}#DC3545{% endif %};">{{ s.stok_miktari }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

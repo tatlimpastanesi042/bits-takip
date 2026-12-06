@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ADG ERP - Profesyonel Ön Muhasebe{% endblock %}</title>
+    <style>
+        /* Klasik Windows Masaüstü Ön Muhasebe / ERP Görünümü */
+        * { box-sizing: border-box; }
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 12px;
+            background-color: #EBE9ED;
+            margin: 0;
+            padding: 0;
+            color: #000;
+            overflow-x: hidden;
+        }
+
+        /* 1. Üst Menü Çubuğu */
+        .top-menubar {
+            background-color: #E6E6E6;
+            height: 32px;
+            border-bottom: 1px solid #ACACAC;
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+            white-space: nowrap;
+            position: relative;
+            z-index: 1000;
+        }
+        .menu-item {
+            position: relative;
+            display: inline-block;
+        }
+        .menu-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 5px 10px;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 12px;
+            cursor: pointer;
+            color: #000;
+        }
+        .menu-btn:hover, .menu-item:hover > .menu-btn {
+            background-color: #FFF;
+            border: 1px solid #7DA2CE;
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #F0F0F0;
+            min-width: 180px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            border: 1px solid #716F64;
+            z-index: 1001;
+        }
+        .menu-item:hover .dropdown-content {
+            display: block;
+        }
+        .dropdown-content a {
+            color: black;
+            padding: 6px 12px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #E0E0E0;
+        }
+        .dropdown-content a:hover {
+            background-color: #3B6EA8;
+            color: white;
+        }
+
+        /* 2. Hızlı Erişim Araç Çubuğu */
+        .toolbar {
+            background: linear-gradient(to bottom, #F5F5F5 0%, #E3E3E3 100%);
+            border-bottom: 1px solid #999;
+            padding: 4px 6px;
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            align-items: center;
+        }
+        .tool-btn {
+            background: #3B6EA8;
+            border: 1px solid #284E7A;
+            border-radius: 3px;
+            width: 65px;
+            height: 55px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .tool-btn:hover {
+            background: #4A80BE;
+            border-color: #1A3452;
+            box-shadow: inset 0 0 3px rgba(0,0,0,0.3);
+        }
+        .tool-btn svg {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 3px;
+            fill: white;
+        }
+        .tool-btn span {
+            font-size: 10px;
+            text-align: center;
+            font-weight: bold;
+            line-height: 1.1;
+            padding: 0 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            width: 100%;
+        }
+
+        /* Ana Yerleşim (Sol Menü + Sağ İçerik) */
+        .main-layout {
+            display: flex;
+            height: calc(100vh - 89px);
+        }
+
+        /* 3. Sol Yan Menü */
+        .sidebar {
+            width: 205px;
+            background-color: #E3E3E3;
+            border-right: 1px solid #999;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .sidebar-menu {
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .side-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            background: #EFEFEF;
+            border: 1px solid #CCC;
+            color: #000;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 2px;
+        }
+        .side-btn:hover {
+            background: #E0E8F0;
+            border-color: #7DA2CE;
+        }
+        .side-btn.active {
+            background: #7A8A94;
+            color: white;
+            border-color: #556670;
+        }
+        .side-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .sidebar-footer {
+            background: #D8D8D8;
+            border-top: 1px solid #BBB;
+            padding: 8px;
+            font-size: 11px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        /* 4. Ana İçerik Alanı */
+        .content-area {
+            flex: 1;
+            background-color: #F0F0F0;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        /* Klasik Tablo ve Kutu Stilleri */
+        .win-box {
+            background: #FFF;
+            border: 1px solid #716F64;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            padding: 12px;
+        }
+        .win-box h3 {
+            margin-top: 0;
+            font-size: 13px;
+            color: #1A3452;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+        }
+        table.win-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: #fff;
+        }
+        table.win-table th, table.win-table td {
+            border: 1px solid #D0D0D0;
+            padding: 6px 8px;
+            text-align: left;
+        }
+        table.win-table th {
+            background: #E8E8E8;
+            color: #000;
+            font-weight: bold;
+        }
+        table.win-table tr:hover {
+            background: #F4F8FB;
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 3px;
+            font-weight: bold;
+        }
+        .form-control {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #716F64;
+            background: #FFF;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 12px;
+        }
+        .win-btn {
+            background: linear-gradient(to bottom, #F9F9F9 0%, #E1E1E1 100%);
+            border: 1px solid #716F64;
+            padding: 5px 15px;
+            cursor: pointer;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 2px;
+        }
+        .win-btn:hover {
+            background: linear-gradient(to bottom, #FFFFFF 0%, #EAEAEA 100%);
+            border-color: #3B6EA8;
+        }
+        .win-btn-danger {
+            background: linear-gradient(to bottom, #FCE8E8 0%, #F5C6CB 100%);
+            border-color: #DC3545;
+            color: #721C24;
+            padding: 3px 8px;
+            font-size: 11px;
+            text-decoration: none;
+            display: inline-block;
+            border-radius: 2px;
+        }
+        .win-btn-danger:hover {
+            background: #F8D7DA;
+        }
+        .cards-grid {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .card-item {
+            background: #fff;
+            border: 1px solid #716F64;
+            flex: 1;
+            padding: 12px;
+            border-left: 5px solid #3B6EA8;
+        }
+        .card-item h4 {
+            margin: 0 0 5px 0;
+            color: #555;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .card-item p {
+            margin: 0;
+            font-size: 20px;
+            font-weight: bold;
+            color: #1A3452;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Üst Menü Çubuğu -->
+    <div class="top-menubar">
+        <div class="menu-item">
+            <button class="menu-btn">Cari</button>
+            <div class="dropdown-content">
+                <a href="/cariler">Cari Kartları</a>
+                <a href="/cariler">Yeni Cari Ekle</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Stok</button>
+            <div class="dropdown-content">
+                <a href="/stoklar">Stok Kartları</a>
+                <a href="/stoklar">Yeni Stok Ekle</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Taksit</button>
+            <div class="dropdown-content">
+                <a href="/cariler">Taksit Takip</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Fatura ve İrsaliye</button>
+            <div class="dropdown-content">
+                <a href="/faturalar">Fatura Yönetimi (Alış/Satış)</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Teklif ve Sipariş</button>
+            <div class="dropdown-content">
+                <a href="/faturalar">Teklif / Sipariş İşlemleri</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Kasa</button>
+            <div class="dropdown-content">
+                <a href="/kasa">Kasa & Tahsilat</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Banka</button>
+            <div class="dropdown-content">
+                <a href="/bankalar">Banka Hesapları & Hareketler</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Gelir/Gider</button>
+            <div class="dropdown-content">
+                <a href="/kasa">Gelir / Gider İşlemleri</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Çek / Senet</button>
+            <div class="dropdown-content">
+                <a href="/cariler">Çek / Senet Takibi</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Raporlar</button>
+            <div class="dropdown-content">
+                <a href="/raporlar">Finansal Raporlar</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Ek Modüller</button>
+            <div class="dropdown-content">
+                <a href="/stoklar">Üretim Modülü</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Program Ayarları</button>
+            <div class="dropdown-content">
+                <a href="/">Genel Ayarlar</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn">Hakkında</button>
+            <div class="dropdown-content">
+                <a href="#" onclick="alert('ADG ERP Profesyonel Ön Muhasebe v2.6\nGeliştirici: Hidayet Adıgüzel'); return false;">Hakkında</a>
+            </div>
+        </div>
+        <div class="menu-item">
+            <button class="menu-btn" style="color: #900; font-weight: bold;" onclick="if(confirm('Oturumu kapatmak istediğinize emin misiniz?')) window.location.href='/';">Oturumu Kapat</button>
+        </div>
+    </div>
+
+    <!-- 2. Hızlı Erişim Araç Çubuğu -->
+    <div class="toolbar">
+        <a href="/cariler" class="tool-btn" title="Cari Hesaplar">
+            <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            <span>Cari Hesaplar</span>
+        </a>
+        <a href="/stoklar" class="tool-btn" title="Stok Kartları">
+            <svg viewBox="0 0 24 24"><path d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zM7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+            <span>Stok Kartları</span>
+        </a>
+        <a href="/cariler" class="tool-btn" title="Taksit Takip (F3)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+            <span>Taksit (F3)</span>
+        </a>
+        <a href="/faturalar" class="tool-btn" title="Satış Yap (F4)">
+            <svg viewBox="0 0 24 24"><path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-1.99.9-1.99 2L3 20c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm0 14l-4-4 1.41-1.41L11 13.17V9h2v4.17l1.59-1.58L16 13l-4 4z"/></svg>
+            <span>Satış Yap (F4)</span>
+        </a>
+        <a href="/faturalar" class="tool-btn" title="Faturalar (F5)">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            <span>Faturalar (F5)</span>
+        </a>
+        <a href="/kasa" class="tool-btn" title="Kasa (F6)">
+            <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            <span>Kasa (F6)</span>
+        </a>
+        <a href="/faturalar" class="tool-btn" title="Hızlı Satış (F7)">
+            <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.60 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            <span>Hızlı Satış (F7)</span>
+        </a>
+        <a href="/faturalar" class="tool-btn" title="Teklif Sipariş (F8)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+            <span>Sipariş (F8)</span>
+        </a>
+        <a href="/bankalar" class="tool-btn" title="Banka (F9)">
+            <svg viewBox="0 0 24 24"><path d="M4 10h3v7H4zM10.5 10h3v7h-3zM2 22h20v-3H2zM17 10h3v7h-3zM12 1L1 6v2h22V6z"/></svg>
+            <span>Banka (F9)</span>
+        </a>
+        <a href="/cariler" class="tool-btn" title="Çek/Senet (F10)">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            <span>Çek/Senet(F10)</span>
+        </a>
+        <a href="/kasa" class="tool-btn" title="Gelir/Gider (F11)">
+            <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+            <span>Gelir/Gider(F11)</span>
+        </a>
+        <a href="/faturalar" class="tool-btn" title="E-Fatura (F12)">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            <span>E-Fatura(F12)</span>
+        </a>
+        <a href="/stoklar" class="tool-btn" title="Üretim Modülü">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.03-.42 1.98-1.03 2.75z"/></svg>
+            <span>Üretim</span>
+        </a>
+    </div>
+
+    <!-- Ana Yerleşim -->
+    <div class="main-layout">
+        <!-- 3. Sol Yan Menü -->
+        <div class="sidebar">
+            <div class="sidebar-menu">
+                <a href="/" class="side-btn {% if request.path == '/' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    Genel Durum
+                </a>
+                <a href="/stoklar" class="side-btn">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    Fiyat Sorgulama
+                </a>
+                <a href="/stoklar" class="side-btn">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                    Şubelerde Bakiye
+                </a>
+                <a href="/cariler" class="side-btn">
+                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    Alacaklı Cariler
+                </a>
+                <a href="/cariler" class="side-btn">
+                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    Borçlu Cariler
+                </a>
+                <a href="/faturalar" class="side-btn">
+                    <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.58 22 12s-4.48-10-10.01-10zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                    Vadeli İşlemler
+                </a>
+                <a href="/stoklar" class="side-btn">
+                    <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+                    Stok Listele
+                </a>
+                <a href="#" class="side-btn" onclick="alert('Yeni duyuru bulunmamaktadır.'); return false;">
+                    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+                    Duyurular
+                </a>
+            </div>
+
+            <!-- Kullanıcı / Şube / Dönem Bilgi Bloğu -->
+            <div class="sidebar-footer">
+                <b>Kullanıcı:</b> Hidayet Adıgüzel<br>
+                <b>Şube:</b> Merkez Şube<br>
+                <b>Dönem:</b> 2026
+            </div>
+        </div>
+
+        <!-- 4. Ana İçerik Alanı -->
+        <div class="content-area">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- F Tuşları Kısayol Scripti -->
+    <script>
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F3') {
+                e.preventDefault();
+                window.location.href = '/cariler';
+            } else if (e.key === 'F4' || e.key === 'F5' || e.key === 'F7' || e.key === 'F8' || e.key === 'F12') {
+                e.preventDefault();
+                window.location.href = '/faturalar';
+            } else if (e.key === 'F6' || e.key === 'F11') {
+                e.preventDefault();
+                window.location.href = '/kasa';
+            } else if (e.key === 'F9') {
+                e.preventDefault();
+                window.location.href = '/bankalar';
+            } else if (e.key === 'F10') {
+                e.preventDefault();
+                window.location.href = '/cariler';
+            }
+        });
+    </script>
+</body>
+</html>

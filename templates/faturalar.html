@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Fatura Yönetimi - ADG ERP{% endblock %}
+{% block content %}
+<div class="win-box">
+    <h3>Yeni Fatura / İrsaliye Düzenle</h3>
+    <form method="POST">
+        <div class="form-group">
+            <label>Fatura Türü:</label>
+            <select name="fatura_turu" class="form-control" required>
+                <option value="Satış Faturası">Satış Faturası (Carilere Mal Satışı)</option>
+                <option value="Alış Faturası">Alış Faturası (Tedarikçiden Mal Alımı)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>İlgili Cari / Firma:</label>
+            <select name="cari_id" class="form-control" required>
+                <option value="">-- Cari Seçin --</option>
+                {% for c in cariler %}
+                <option value="{{ c.id }}">{{ c.restoran_adi }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Ürün Seçin:</label>
+            <select name="urun_id" class="form-control" required>
+                <option value="">-- Ürün Seçin --</option>
+                {% for s in stoklar %}
+                <option value="{{ s.id }}">{{ s.urun_adi }} (Stok: {{ s.stok_miktari }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Adet / Miktar:</label>
+            <input type="number" step="0.01" name="adet" class="form-control" required placeholder="Örn: 10">
+        </div>
+        <div class="form-group">
+            <label>Ödeme Türü:</label>
+            <select name="odeme_tipi" class="form-control" required>
+                <option value="Açık Hesap">Açık Hesap (Borçlandır)</option>
+                <option value="Nakit">Nakit</option>
+                <option value="Kredi Kartı">Kredi Kartı</option>
+                <option value="Havale / EFT">Havale / EFT</option>
+            </select>
+        </div>
+        <button type="submit" class="win-btn">Faturayı Kaydet ve İşle</button>
+    </form>
+</div>
+
+<div class="win-box">
+    <h3>Kesilen Faturalar Geçmişi (Düzenleme / İptal)</h3>
+    <table class="win-table">
+        <tr>
+            <th>ID</th>
+            <th>Tür</th>
+            <th>Cari</th>
+            <th>Ürün</th>
+            <th>Tarih</th>
+            <th>Ödeme Tipi</th>
+            <th>Tutar</th>
+            <th>İşlem</th>
+        </tr>
+        {% for f in faturalar %}
+        <tr>
+            <td>{{ f.id }}</td>
+            <td><b>{{ f.fatura_turu }}</b></td>
+            <td>{{ f.restoran_adi }}</td>
+            <td>{{ f.urun_adi }}</td>
+            <td>{{ f.tarih }}</td>
+            <td>{{ f.odeme_tipi }}</td>
+            <td>{{ "%.2f"|format(f.toplam_tutar) }} TL</td>
+            <td><a href="/fatura_sil/{{ f.id }}" class="win-btn-danger" onclick="return confirm('Bu faturayı iptal etmek/silmek istediğinize emin misiniz? Stok ve cari bakiyeler geri alınacaktır.');">İptal Et / Sil</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

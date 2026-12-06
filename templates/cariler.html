@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Cari Yönetimi - ADG ERP{% endblock %}
+{% block content %}
+<div class="win-box">
+    <h3>Yeni Cari Kart Ekle</h3>
+    <form method="POST">
+        <div class="form-group">
+            <label>Cari / Firma Adı:</label>
+            <input type="text" name="restoran_adi" class="form-control" required placeholder="Örn: ABC Gıda Ltd. Şti.">
+        </div>
+        <div class="form-group">
+            <label>Yetkili Kişi:</label>
+            <input type="text" name="yetkili_kisi" class="form-control" placeholder="Örn: Ahmet Bey">
+        </div>
+        <div class="form-group">
+            <label>Telefon:</label>
+            <input type="text" name="telefon" class="form-control" placeholder="Örn: 0531 ...">
+        </div>
+        <div class="form-group">
+            <label>Adres:</label>
+            <textarea name="adres" class="form-control" placeholder="İl / İlçe"></textarea>
+        </div>
+        <button type="submit" class="win-btn">Cari Kartı Kaydet</button>
+    </form>
+</div>
+
+<div class="win-box">
+    <h3>Kayıtlı Cariler Listesi</h3>
+    <table class="win-table">
+        <tr>
+            <th>ID</th>
+            <th>Cari / Firma Adı</th>
+            <th>Yetkili</th>
+            <th>Telefon</th>
+            <th>Güncel Bakiye (Borç)</th>
+            <th>İşlem</th>
+        </tr>
+        {% for c in cariler %}
+        <tr>
+            <td>{{ c.id }}</td>
+            <td><b>{{ c.restoran_adi }}</b></td>
+            <td>{{ c.yetkili_kisi }}</td>
+            <td>{{ c.telefon }}</td>
+            <td style="font-weight: bold; color: {% if c.bakiye > 0 %}#DC3545{% else %}#28A745{% endif %};">{{ "%.2f"|format(c.bakiye) }} TL</td>
+            <td><a href="/cari_ekstre/{{ c.id }}" class="win-btn" style="padding: 3px 8px; font-size: 11px; text-decoration: none; color: #000;">Hesap Ekstresi</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

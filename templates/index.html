@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Genel Durum - ADG ERP{% endblock %}
+{% block content %}
+<div style="margin-bottom: 15px;">
+    <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1A3452;">Genel Durum ve İş Özeti</h2>
+    <div class="cards-grid">
+        <div class="card-item">
+            <h4>Kayıtlı Cari Sayısı</h4>
+            <p>{{ cari_sayisi }}</p>
+        </div>
+        <div class="card-item" style="border-left-color: #28a745;">
+            <h4>Ürün Çeşidi</h4>
+            <p>{{ stok_sayisi }}</p>
+        </div>
+        <div class="card-item" style="border-left-color: #17a2b8;">
+            <h4>Toplam Satış Cirosu</h4>
+            <p>{{ "%.2f"|format(toplam_satis) }} TL</p>
+        </div>
+        <div class="card-item" style="border-left-color: #ffc107;">
+            <h4>Toplam Tahsilat</h4>
+            <p>{{ "%.2f"|format(toplam_tahsilat) }} TL</p>
+        </div>
+    </div>
+</div>
+
+<div class="win-box">
+    <h3>Hızlı Erişim ve İşlem Menüsü</h3>
+    <p>Üst araç çubuğundaki hızlı erişim butonlarını (veya <b>F3 - F12</b> tuşlarını) kullanarak sık kullanılan ön muhasebe işlemlerine anında ulaşabilirsiniz.</p>
+    <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+        <a href="/faturalar" class="win-btn" style="text-decoration: none; color: #000; display: inline-block;">🧾 Fatura Kes (Alış / Satış)</a>
+        <a href="/kasa" class="win-btn" style="text-decoration: none; color: #000; display: inline-block; background: #e2f0d9;">💵 Kasa Tahsilat / Ödeme</a>
+        <a href="/bankalar" class="win-btn" style="text-decoration: none; color: #000; display: inline-block; background: #d9e1f2;">🏛️ Banka İşlemleri</a>
+        <a href="/raporlar" class="win-btn" style="text-decoration: none; color: #000; display: inline-block; background: #fff2cc;">📊 Finansal Raporlar</a>
+    </div>
+</div>
+
+<div class="win-box">
+    <h3>Sistem Bilgisi</h3>
+    <table class="win-table">
+        <tr>
+            <th style="width: 200px;">Program Adı</th>
+            <td>ADG ERP Profesyonel Ön Muhasebe Sistemi</td>
+        </tr>
+        <tr>
+            <th>Veritabanı</th>
+            <td>SQLite (adg_muhasebe.db)</td>
+        </tr>
+        <tr>
+            <th>Aktif Dönem</th>
+            <td>2026</td>
+        </tr>
+        <tr>
+            <th>Durum</th>
+            <td><span style="color: green; font-weight: bold;">● Sistem Aktif ve Çalışır Durumda</span></td>
+        </tr>
+    </table>
+</div>
+{% endblock %}
