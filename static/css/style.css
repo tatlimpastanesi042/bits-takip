@@ -70,6 +70,7 @@ body {
 
 /* 2. Hızlı Erişim Araç Çubuğu (Min 88px, yazı iki satıra bölünebilir, kesilme yok) */
 .toolbar {
+    background-color: #E3E3E3;
     border-bottom: 1px solid #999;
     padding: 4px 6px;
     display: flex;
@@ -422,6 +423,7 @@ body {
     font-size: 12px;
 }
 .win-btn {
+    background-color: #E1E1E1;
     border: 1px solid #716F64;
     padding: 4px 12px;
     cursor: pointer;
@@ -430,6 +432,18 @@ body {
     font-weight: bold;
 }
 .win-btn:hover {
-    background: #EAEAEA;
+    background-color: #EAEAEA;
     border-color: #3B6EA8;
+}
+.win-btn-danger {
+    background-color: #F5C6CB;
+    border-color: #DC3545;
+    color: #721C24;
+    padding: 3px 8px;
+    font-size: 11px;
+    text-decoration: none;
+    display: inline-block;
+}
+.win-btn-danger:hover {
+    background-color: #F8D7DA;
 }
