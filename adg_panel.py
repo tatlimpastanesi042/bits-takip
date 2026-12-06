@@ -10,6 +10,16 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
+@app.template_filter('trpara')
+def trpara_filter(value):
+    try:
+        val = float(value)
+    except:
+        val = 0.0
+    s = f"{val:,.2f}"
+    s = s.replace(',', 'X').replace('.', ',').replace('X', '.')
+    return s
+
 def tablo_guncelle():
     conn = get_db()
     try:
@@ -78,18 +88,74 @@ def index():
 def cariler():
     conn = get_db()
     if request.method == 'POST':
+        grup = request.form.get('grup', 'MÜŞTERİ')
         restoran_adi = request.form['restoran_adi']
         yetkili_kisi = request.form['yetkili_kisi']
         telefon = request.form['telefon']
+        vergi_no = request.form.get('vergi_no', '')
         adres = request.form['adres']
-        conn.execute("INSERT INTO cariler (restoran_adi, yetkili_kisi, telefon, adres) VALUES (?, ?, ?, ?)",
-                     (restoran_adi, yetkili_kisi, telefon, adres))
+        conn.execute("INSERT INTO cariler (restoran_adi, yetkili_kisi, telefon, adres, grup, vergi_no) VALUES (?, ?, ?, ?, ?, ?)",
+                     (restoran_adi, yetkili_kisi, telefon, adres, grup, vergi_no))
         conn.commit()
         return redirect(url_for('cariler'))
 
     cariler_listesi = conn.execute("SELECT * FROM cariler").fetchall()
     conn.close()
     return render_template('cariler.html', cariler=cariler_listesi)
+
+# Cari Hareketleri API Endpoint
+@app.route('/api/cari_hareketleri/<int:cari_id>')
+def api_cari_hareketleri(cari_id):
+    conn = get_db()
+    # Satışlar ve Kasa tablosundan carinin hareketlerini çekelim
+    # satislar tablosu -> tarih, id (evrak no), odeme_tipi, aciklama, toplam_tutar (Borç veya Alacak)
+    satislar = conn.execute("""
+        SELECT s.tarih, 'FAT-' || s.id as evrak_no, '-' as vade, s.odeme_tipi,
+               st.urun_adi || ' (' || s.adet || ' ' || COALESCE(st.birim,'Adet') || ')' as aciklama,
+               CASE WHEN s.fatura_turu = 'Satış Faturası' THEN s.toplam_tutar ELSE 0 END as borc,
+               CASE WHEN s.fatura_turu = 'Alış Faturası' THEN s.toplam_tutar ELSE 0 END as alacak
+        FROM satislar s
+        JOIN stoklar st ON s.urun_id = st.id
+        WHERE s.cari_id = ?
+    """, (cari_id,)).fetchall()
+
+    kasa_hareketleri = conn.execute("""
+        SELECT tarih, 'KASA-' || id as evrak_no, '-' as vade, islem_turu as odeme_tipi,
+               aciklama,
+               CASE WHEN islem_turu LIKE 'ÇIKIŞ%' THEN tutar ELSE 0 END as borc,
+               CASE WHEN islem_turu LIKE 'GİRİŞ%' THEN tutar ELSE 0 END as alacak
+        FROM kasa
+        WHERE aciklama LIKE ?
+    """, (f"%Cari ID: {cari_id}%",)).fetchall()
+
+    conn.close()
+
+    hareketler = []
+    for s in satislar:
+        hareketler.append({
+            'tarih': s['tarih'],
+            'evrak_no': s['evrak_no'],
+            'vade': s['vade'],
+            'odeme_sekli': s['odeme_tipi'],
+            'aciklama': s['aciklama'],
+            'borc': s['borc'],
+            'alacak': s['alacak']
+        })
+
+    for k in kasa_hareketleri:
+        hareketler.append({
+            'tarih': k['tarih'],
+            'evrak_no': k['evrak_no'],
+            'vade': k['vade'],
+            'odeme_sekli': k['odeme_tipi'],
+            'aciklama': k['aciklama'],
+            'borc': k['borc'],
+            'alacak': k['alacak']
+        })
+
+    # Tarihe göre sırala (en yeni üstte veya eskiden yeniye)
+    hareketler.sort(key=lambda x: x['tarih'], reverse=True)
+    return {'hareketler': hareketler}
 
 # Cari Ekstresi
 @app.route('/cari_ekstre/<int:cari_id>')
