@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
+import re
 from datetime import datetime
 
 app = Flask(__name__)
@@ -38,6 +39,10 @@ def tablo_guncelle():
         conn.execute("ALTER TABLE satislar ADD COLUMN fatura_turu TEXT DEFAULT 'Satış Faturası'")
     except:
         pass
+    try:
+        conn.execute("ALTER TABLE kasa ADD COLUMN cari_id INTEGER")
+    except:
+        pass
 
     try:
         conn.execute("""
@@ -66,6 +71,14 @@ def tablo_guncelle():
         """)
     except:
         pass
+
+    # Eski kasa kayıtlarındaki açıklamalardan Cari ID: N ifadesini regex ile tarayıp cari_id sütununu dolduralım
+    kasa_kayitlari = conn.execute("SELECT id, aciklama FROM kasa WHERE cari_id IS NULL").fetchall()
+    for k in kasa_kayitlari:
+        match = re.search(r"Cari ID:\s*(\d+)", k['aciklama'])
+        if match:
+            c_id = int(match.group(1))
+            conn.execute("UPDATE kasa SET cari_id = ? WHERE id = ?", (c_id, k['id']))
 
     conn.commit()
     conn.close()
@@ -107,10 +120,11 @@ def cariler():
 @app.route('/api/cari_hareketleri/<int:cari_id>')
 def api_cari_hareketleri(cari_id):
     conn = get_db()
-    # Satışlar ve Kasa tablosundan carinin hareketlerini çekelim
-    # satislar tablosu -> tarih, id (evrak no), odeme_tipi, aciklama, toplam_tutar (Borç veya Alacak)
+    # Doğrudan cari_id ile sorgula (satislar ve kasa)
     satislar = conn.execute("""
-        SELECT s.tarih, 'FAT-' || s.id as evrak_no, '-' as vade, s.odeme_tipi,
+        SELECT s.tarih, 'FAT-' || s.id as evrak_no,
+               CASE WHEN s.odeme_tipi = 'Açık Hesap' AND s.fatura_turu = 'Satış Faturası' THEN s.tarih ELSE '' END as vade,
+               s.odeme_tipi,
                st.urun_adi || ' (' || s.adet || ' ' || COALESCE(st.birim,'Adet') || ')' as aciklama,
                CASE WHEN s.fatura_turu = 'Satış Faturası' THEN s.toplam_tutar ELSE 0 END as borc,
                CASE WHEN s.fatura_turu = 'Alış Faturası' THEN s.toplam_tutar ELSE 0 END as alacak
@@ -120,13 +134,13 @@ def api_cari_hareketleri(cari_id):
     """, (cari_id,)).fetchall()
 
     kasa_hareketleri = conn.execute("""
-        SELECT tarih, 'KASA-' || id as evrak_no, '-' as vade, islem_turu as odeme_tipi,
+        SELECT tarih, 'KASA-' || id as evrak_no, '' as vade, islem_turu as odeme_tipi,
                aciklama,
                CASE WHEN islem_turu LIKE 'ÇIKIŞ%' THEN tutar ELSE 0 END as borc,
                CASE WHEN islem_turu LIKE 'GİRİŞ%' THEN tutar ELSE 0 END as alacak
         FROM kasa
-        WHERE aciklama LIKE ?
-    """, (f"%Cari ID: {cari_id}%",)).fetchall()
+        WHERE cari_id = ?
+    """, (cari_id,)).fetchall()
 
     conn.close()
 
@@ -153,11 +167,10 @@ def api_cari_hareketleri(cari_id):
             'alacak': k['alacak']
         })
 
-    # Tarihe göre sırala (en yeni üstte veya eskiden yeniye)
     hareketler.sort(key=lambda x: x['tarih'], reverse=True)
     return {'hareketler': hareketler}
 
-# Cari Ekstresi
+# Cari Ekstresi (Eski sayfa uyumluluğu)
 @app.route('/cari_ekstre/<int:cari_id>')
 def cari_ekstre(cari_id):
     conn = get_db()
@@ -223,8 +236,8 @@ def faturalar():
             if odeme_tipi == 'Açık Hesap':
                 conn.execute("UPDATE cariler SET bakiye = bakiye + ? WHERE id = ?", (tutar, cari_id))
             else:
-                conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama) VALUES (?, ?, ?, ?)",
-                             (tarih, 'GİRİŞ (Tahsilat)', tutar, f"Satış ({odeme_tipi}) - Cari ID: {cari_id}"))
+                conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama, cari_id) VALUES (?, ?, ?, ?, ?)",
+                             (tarih, 'GİRİŞ (Tahsilat)', tutar, f"Satış ({odeme_tipi}) - Cari ID: {cari_id}", cari_id))
         else:
             tutar = adet * urun['alis_fiyati']
             conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari + ? WHERE id = ?", (adet, urun_id))
@@ -276,15 +289,16 @@ def kasa():
         aciklama = request.form['aciklama']
         tarih = datetime.now().strftime("%Y-%m-%d %H:%M")
 
+        c_id_val = None
         aciklama_detay = f"[{odeme_tipi}] {aciklama}"
         if islem_turu == 'GİRİŞ (Tahsilat)' and cari_id and cari_id != "":
-            cari_id = int(cari_id)
-            conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (tutar, cari_id))
-            restoran = conn.execute("SELECT restoran_adi FROM cariler WHERE id = ?", (cari_id,)).fetchone()
-            aciklama_detay = f"Tahsilat ({odeme_tipi}): {restoran['restoran_adi']} - {aciklama}"
+            c_id_val = int(cari_id)
+            conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (tutar, c_id_val))
+            restoran = conn.execute("SELECT restoran_adi FROM cariler WHERE id = ?", (c_id_val,)).fetchone()
+            aciklama_detay = f"Tahsilat ({odeme_tipi}): {restoran['restoran_adi']} - {aciklama} (Cari ID: {c_id_val})"
 
-        conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama) VALUES (?, ?, ?, ?)",
-                     (tarih, islem_turu, tutar, aciklama_detay))
+        conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama, cari_id) VALUES (?, ?, ?, ?, ?)",
+                     (tarih, islem_turu, tutar, aciklama_detay, c_id_val))
         conn.commit()
         return redirect(url_for('kasa'))
 

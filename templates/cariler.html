@@ -37,12 +37,12 @@
                 <table class="win-table" id="cari-table">
                     <thead>
                         <tr class="table-header-row">
-                            <th onclick="sortTable(0)" class="sortable-th" style="width: 100px;">Grup ⬵</th>
-                            <th onclick="sortTable(1)" class="sortable-th">Unvan ⬵</th>
-                            <th onclick="sortTable(2)" class="sortable-th" style="width: 110px;">Yetkili ⬵</th>
-                            <th onclick="sortTable(3)" class="sortable-th" style="width: 100px;">Cep ⬵</th>
-                            <th onclick="sortTable(4)" class="sortable-th" style="width: 100px;">Vergi No ⬵</th>
-                            <th onclick="sortTable(5)" class="sortable-th" style="width: 110px; text-align: right;">Bakiye ⬵</th>
+                            <th onclick="sortTable(0)" class="sortable-th" style="width: 100px;">Grup <span class="sort-icon"></span></th>
+                            <th onclick="sortTable(1)" class="sortable-th">Unvan <span class="sort-icon"></span></th>
+                            <th onclick="sortTable(2)" class="sortable-th" style="width: 110px;">Yetkili <span class="sort-icon"></span></th>
+                            <th onclick="sortTable(3)" class="sortable-th" style="width: 100px;">Cep <span class="sort-icon"></span></th>
+                            <th onclick="sortTable(4)" class="sortable-th" style="width: 100px;">Vergi No <span class="sort-icon"></span></th>
+                            <th onclick="sortTable(5)" class="sortable-th" style="width: 110px; text-align: right;">Bakiye <span class="sort-icon"></span></th>
                         </tr>
                         <!-- Sütun Filtreleme Satırı -->
                         <tr class="filter-row">
@@ -81,7 +81,7 @@
                 <span>Cari İşlemleri</span>
                 <span id="hareket-count" class="section-count">Toplam  0</span>
                 <label class="checkbox-label" style="font-weight: normal;">
-                    <input type="checkbox" id="bakiye-goster" checked> Bakiye Göster
+                    <input type="checkbox" id="bakiye-goster" checked onchange="renderHareketler(currentFilteredHareketler)"> Bakiye Göster
                 </label>
             </div>
 
@@ -94,10 +94,10 @@
             </div>
 
             <!-- Tablo -->
-            <div class="table-container" style="max-height: 200px;">
+            <div class="table-container">
                 <table class="win-table" style="margin-top: 0; border-collapse: collapse; width: 100%;">
                     <thead>
-                        <tr class="table-header-row">
+                        <tr class="table-header-row" id="hareket-thead-row">
                             <th style="width: 110px;">Tarih</th>
                             <th style="width: 90px;">Evrak No</th>
                             <th style="width: 90px;">Vade</th>
@@ -105,6 +105,7 @@
                             <th>Açıklama</th>
                             <th style="width: 100px; text-align: right;">Borç</th>
                             <th style="width: 100px; text-align: right;">Alacak</th>
+                            <!-- Bakiye sütunu dynamic olarak eklenir -->
                         </tr>
                     </thead>
                     <tbody id="hareket-tbody">
@@ -119,11 +120,11 @@
 
     </div>
 
-    <!-- SAĞ: Dikey Buton Sütunları -->
+    <!-- SAĞ: Dikey Buton Sütunları (İki Grup: Üst ve Alt Bölüm Hizasında) -->
     <div class="right-buttons-col">
 
-        <!-- Üst Tablo Sağ Butonları -->
-        <div style="display: flex; flex-direction: column; gap: 3px;">
+        <!-- Üst Bölüm Sağ Butonları -->
+        <div class="btn-group-box">
             <button onclick="openYeniCariModal()" class="side-action-btn primary-btn">Yeni Cari Ekle</button>
             <button onclick="alert('Düzenleme özelliği yakında')" class="side-action-btn primary-btn">Düzenle</button>
             <button onclick="alert('Silme özelliği yakında')" class="side-action-btn primary-btn">Sil</button>
@@ -136,10 +137,8 @@
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Diğer İşlemler</button>
         </div>
 
-        <hr style="border: none; border-top: 1px solid #CCC; margin: 5px 0;">
-
-        <!-- Alt Tablo Sağ Butonları -->
-        <div style="display: flex; flex-direction: column; gap: 3px;">
+        <!-- Alt Bölüm Sağ Butonları -->
+        <div class="btn-group-box">
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn primary-btn">Cariye Stoksuz Satış</button>
             <button onclick="window.location.href='/kasa'" class="side-action-btn primary-btn">Cariden Tahsilat Yap</button>
             <button onclick="window.location.href='/faturalar'" class="side-action-btn primary-btn">Satış</button>
@@ -152,13 +151,15 @@
 
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Tahsilat Makbuzu Bas</button>
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Ödeme Makbuzu Bas</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="background: #C05621; color: white;">Düzenle</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="background: #C05621; color: white;">Sil</button>
         </div>
 
     </div>
 
 </div>
 
-<!-- YENİ CARİ EKLE MODAL (Düz Beyaz Pencere, Keskin Köşe, Gölgesiz, XP Yok) -->
+<!-- YENİ CARİ EKLE MODAL -->
 <div id="yeniCariModal" class="win-modal-overlay">
     <div class="win-modal-dialog">
         <div class="win-modal-header">
@@ -198,210 +199,10 @@
     </div>
 </div>
 
-<style>
-/* Cari Ekranı Özel Sınıfları (Keskin Köşe, Gölgesiz, Düz Tasarım) */
-.page-title-bar {
-    background: #3B6EA8;
-    color: white;
-    padding: 6px 10px;
-    font-weight: bold;
-    font-size: 13px;
-    margin-bottom: 10px;
-    border: 1px solid #284E7A;
-    border-radius: 0;
-}
-.split-container {
-    display: flex;
-    gap: 10px;
-}
-.left-section {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.win-section-box {
-    background: #FFF;
-    border: 1px solid #716F64;
-    border-radius: 0;
-    box-shadow: none;
-    display: flex;
-    flex-direction: column;
-}
-.win-section-header {
-    background: #E0E0E0;
-    border-bottom: 1px solid #ACACAC;
-    padding: 5px 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-weight: bold;
-}
-.section-count {
-    font-size: 11px;
-    color: #333;
-}
-.filter-bar {
-    padding: 8px 10px;
-    background: #F5F5F5;
-    border-bottom: 1px solid #D0D0D0;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-.search-group {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex: 1;
-}
-.search-label {
-    font-size: 11px;
-    font-weight: bold;
-}
-.search-input {
-    border: none;
-    border-bottom: 1px solid #3B6EA8;
-    background: transparent;
-    padding: 3px;
-    outline: none;
-    width: 100%;
-    font-size: 12px;
-}
-.checkbox-label {
-    font-size: 11px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-}
-.table-container {
-    max-height: 230px;
-    overflow-y: auto;
-    background: #FFF;
-}
-.table-header-row {
-    background: #E8E8E8;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-}
-.sortable-th {
-    cursor: pointer;
-    user-select: none;
-}
-.filter-row {
-    background: #F0F0F0;
-}
-.col-filter {
-    width: 100%;
-    font-size: 10px;
-    padding: 2px;
-    border: 1px solid #716F64;
-    border-radius: 0;
-}
-.cari-row {
-    cursor: pointer;
-}
-.hareket-filter-bar {
-    padding: 6px 10px;
-    background: #F5F5F5;
-    border-bottom: 1px solid #D0D0D0;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    font-size: 11px;
-}
-.h-filter-input {
-    font-size: 11px;
-    padding: 2px;
-    border: 1px solid #716F64;
-    border-radius: 0;
-}
-.right-buttons-col {
-    width: 175px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    flex-shrink: 0;
-}
-.side-action-btn {
-    width: 100%;
-    padding: 6px 8px;
-    font-size: 11px;
-    font-family: Tahoma, Arial, sans-serif;
-    font-weight: bold;
-    text-align: left;
-    border: 1px solid #716F64;
-    cursor: pointer;
-    border-radius: 0;
-}
-.primary-btn {
-    background: #3B6EA8;
-    color: white;
-}
-.primary-btn:hover {
-    background: #284E7A;
-}
-.secondary-btn {
-    background: #E2E8F0;
-    color: #000;
-    border: 1px solid #A0A0A0;
-}
-.secondary-btn:hover {
-    background: #CBD5E1;
-}
-.accent-btn {
-    background: #D97706;
-    color: white;
-}
-.accent-btn:hover {
-    background: #B45309;
-}
-.win-modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.3);
-    z-index: 2000;
-    justify-content: center;
-    align-items: center;
-}
-.win-modal-dialog {
-    background: #FFF;
-    border: 1px solid #716F64;
-    width: 400px;
-    box-shadow: none;
-    border-radius: 0;
-}
-.win-modal-header {
-    background: #3B6EA8;
-    color: white;
-    padding: 5px 10px;
-    font-weight: bold;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.win-modal-close {
-    background: transparent;
-    border: none;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 12px;
-}
-.win-modal-close:hover {
-    background: #284E7A;
-}
-</style>
-
 <script>
 let selectedCariId = null;
 let allHareketler = [];
+let currentFilteredHareketler = [];
 
 function selectCariRow(row, cariId) {
     document.querySelectorAll('#cari-tbody tr').forEach(r => r.style.background = '#FFF');
@@ -415,7 +216,7 @@ function loadCariHareketleri(cariId) {
         .then(response => response.json())
         .then(data => {
             allHareketler = data.hareketler;
-            renderHareketler(allHareketler);
+            filterHareketler();
         })
         .catch(err => {
             console.error('Hata:', err);
@@ -423,29 +224,75 @@ function loadCariHareketleri(cariId) {
 }
 
 function renderHareketler(hareketler) {
+    let theadRow = document.getElementById('hareket-thead-row');
+    let bakiyeGoster = document.getElementById('bakiye-goster').checked;
+
+    // Thead güncelleme (Bakiye sütunu ekleme/kaldırma)
+    if (bakiyeGoster) {
+        if (!document.getElementById('th-bakiye')) {
+            let th = document.createElement('th');
+            th.id = 'th-bakiye';
+            th.style.textAlign = 'right';
+            th.style.width = '110px';
+            th.innerText = 'Bakiye';
+            theadRow.appendChild(th);
+        }
+    } else {
+        let th = document.getElementById('th-bakiye');
+        if (th) th.remove();
+    }
+
     let tbody = document.getElementById('hareket-tbody');
     tbody.innerHTML = '';
     let count = hareketler.length;
 
     if (count === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #666; padding: 20px;">Bu cariye ait hareket bulunmamaktadır.</td></tr>';
+        let colSpan = bakiyeGoster ? 8 : 7;
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align: center; color: #666; padding: 20px;">Bu cariye ait hareket bulunmamaktadır.</td></tr>`;
         document.getElementById('hareket-count').innerText = 'Toplam  0';
         return;
     }
 
-    let bakiyeGoster = document.getElementById('bakiye-goster').checked;
+    let runningBakiye = 0;
 
     hareketler.forEach(h => {
+        let borc = parseFloat(h.borc) || 0;
+        let alacak = parseFloat(h.alacak) || 0;
+        runningBakiye += (borc - alacak);
+
         let tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${h.tarih}</td>
-            <td>${h.evrak_no}</td>
-            <td>${h.vade}</td>
-            <td>${h.odeme_sekli}</td>
-            <td>${h.aciklama}</td>
-            <td style="text-align: right;">${formatMoney(h.borc)}</td>
-            <td style="text-align: right;">${formatMoney(h.alacak)}</td>
-        `;
+
+        // textContent ile güvenli basma (XSS önlemi / escape)
+        let tdTarih = document.createElement('td'); tdTarih.textContent = h.tarih;
+        let tdEvrak = document.createElement('td'); tdEvrak.textContent = h.evrak_no;
+        let tdVade = document.createElement('td'); tdVade.textContent = h.vade;
+        let tdOdeme = document.createElement('td'); tdOdeme.textContent = h.odeme_sekli;
+        let tdAciklama = document.createElement('td'); tdAciklama.textContent = h.aciklama;
+
+        let tdBorc = document.createElement('td');
+        tdBorc.style.textAlign = 'right';
+        tdBorc.textContent = borc > 0 ? formatMoney(borc) : '';
+
+        let tdAlacak = document.createElement('td');
+        tdAlacak.style.textAlign = 'right';
+        tdAlacak.textContent = alacak > 0 ? formatMoney(alacak) : '';
+
+        tr.appendChild(tdTarih);
+        tr.appendChild(tdEvrak);
+        tr.appendChild(tdVade);
+        tr.appendChild(tdOdeme);
+        tr.appendChild(tdAciklama);
+        tr.appendChild(tdBorc);
+        tr.appendChild(tdAlacak);
+
+        if (bakiyeGoster) {
+            let tdBakiye = document.createElement('td');
+            tdBakiye.style.textAlign = 'right';
+            tdBakiye.style.fontWeight = 'bold';
+            tdBakiye.textContent = formatMoney(runningBakiye);
+            tr.appendChild(tdBakiye);
+        }
+
         tbody.appendChild(tr);
     });
 
@@ -466,10 +313,10 @@ function filterHareketler() {
     let odeme = document.getElementById('filter-odeme').value.toLowerCase();
     let aciklama = document.getElementById('filter-aciklama').value.toLowerCase();
 
-    let filtered = allHareketler.filter(h => {
+    currentFilteredHareketler = allHareketler.filter(h => {
         let matchTarih = true;
-        if (bas && h.tarih < bas) matchTarih = false;
-        if (bit && h.tarih > bit + ' 23:59') matchTarih = false;
+        if (bas && h.tarih.substring(0, 10) < bas) matchTarih = false;
+        if (bit && h.tarih.substring(0, 10) > bit) matchTarih = false;
         let matchEvrak = h.evrak_no.toLowerCase().includes(evrak);
         let matchOdeme = h.odeme_sekli.toLowerCase().includes(odeme);
         let matchAciklama = h.aciklama.toLowerCase().includes(aciklama);
@@ -477,7 +324,7 @@ function filterHareketler() {
         return matchTarih && matchEvrak && matchOdeme && matchAciklama;
     });
 
-    renderHareketler(filtered);
+    renderHareketler(currentFilteredHareketler);
 }
 
 function openYeniCariModal() {
@@ -488,9 +335,10 @@ function closeYeniCariModal() {
     document.getElementById('yeniCariModal').style.display = 'none';
 }
 
-// 4. Tek Fonksiyonda Birlikte Çalışan Filtreler (Global Arama + Sütun Filtreleri)
+// 4. Tek Fonksiyonda Birlikte Çalışan Filtreler
 function applyAllFilters() {
     let globalInput = document.getElementById('global-search').value.toLowerCase();
+    let descCheck = document.getElementById('desc-search-check').checked;
     let colFilters = Array.from(document.querySelectorAll('.col-filter')).map(input => input.value.toLowerCase());
 
     let rows = document.querySelectorAll('#cari-tbody tr');
@@ -500,10 +348,16 @@ function applyAllFilters() {
         let cells = row.getElementsByTagName('td');
         let rowText = row.innerText.toLowerCase();
 
-        // 1. Global arama kontrolü
-        let matchGlobal = rowText.includes(globalInput);
+        let matchGlobal = true;
+        if (globalInput) {
+            if (descCheck) {
+                // Cari İşlem Açıklamasında Ara (İleride genişletilebilir, şimdilik global metin)
+                matchGlobal = rowText.includes(globalInput);
+            } else {
+                matchGlobal = rowText.includes(globalInput);
+            }
+        }
 
-        // 2. Sütun filtreleri kontrolü
         let matchCols = true;
         for (let i = 0; i < colFilters.length; i++) {
             if (colFilters[i] !== '') {
@@ -526,29 +380,33 @@ function applyAllFilters() {
     document.getElementById('cari-count').innerText = 'Toplam  ' + count;
 }
 
-// 3. Türkçe localeCompare sıralama ve sayısal (Bakiye) sıralama
+// 5. Sıralama ve Ok İşaretleri (▲ veya ▼)
 let sortDirections = {};
 function sortTable(n) {
     let table = document.getElementById("cari-table");
     let tbody = table.tBodies[0];
     let rows = Array.from(tbody.querySelectorAll("tr"));
+    let headers = table.querySelectorAll("th.sortable-th");
 
     let dir = sortDirections[n] === "asc" ? "desc" : "asc";
     sortDirections[n] = dir;
 
+    // Ok işaretlerini sıfırla
+    headers.forEach((th, idx) => {
+        let span = th.querySelector(".sort-icon");
+        if (span) span.innerText = idx === n ? (dir === "asc" ? " ▲" : " ▼") : "";
+    });
+
     rows.sort((rowA, rowB) => {
         let cellA = rowA.querySelectorAll("td")[n];
         let cellB = rowB.querySelectorAll("td")[n];
-
         let valA, valB;
 
-        // Bakiye sütunu (5. sütun) sayısal sıralama
         if (n === 5) {
             valA = parseFloat(cellA.getAttribute('data-value')) || 0;
             valB = parseFloat(cellB.getAttribute('data-value')) || 0;
             return dir === "asc" ? valA - valB : valB - valA;
         } else {
-            // Diğer sütunlar Türkçe harf duyarlı sıralama
             valA = cellA.innerText.trim();
             valB = cellB.innerText.trim();
             let comparison = valA.localeCompare(valB, 'tr', { sensitivity: 'accent' });
