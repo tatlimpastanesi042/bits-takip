@@ -43,6 +43,10 @@ def tablo_guncelle():
         conn.execute("ALTER TABLE satislar ADD COLUMN bakiye_etkiledi INTEGER DEFAULT 0")
     except:
         pass
+    try:
+        conn.execute("ALTER TABLE kasa ADD COLUMN cari_id INTEGER")
+    except:
+        pass
 
     try:
         conn.execute("""
