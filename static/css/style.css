@@ -38,7 +38,6 @@ body {
     font-size: 12px;
     cursor: pointer;
     color: #000;
-    border-radius: 0;
 }
 .menu-btn:hover, .menu-item:hover > .menu-btn {
     background-color: #FFF;
@@ -51,10 +50,8 @@ body {
     left: 0;
     background-color: #F0F0F0;
     min-width: 180px;
-    box-shadow: none;
     border: 1px solid #716F64;
     z-index: 1001;
-    border-radius: 0;
 }
 .menu-item:hover .dropdown-content {
     display: block;
@@ -73,7 +70,6 @@ body {
 
 /* 2. Hızlı Erişim Araç Çubuğu (Min 88px, yazı iki satıra bölünebilir, kesilme yok) */
 .toolbar {
-    background: linear-gradient(to bottom, #F5F5F5 0%, #E3E3E3 100%);
     border-bottom: 1px solid #999;
     padding: 4px 6px;
     display: flex;
@@ -85,7 +81,6 @@ body {
 .tool-btn {
     background: #3B6EA8;
     border: 1px solid #284E7A;
-    border-radius: 0;
     min-width: 88px;
     height: 55px;
     display: flex;
@@ -156,7 +151,6 @@ body {
     color: #000;
     text-decoration: none;
     font-weight: bold;
-    border-radius: 0;
 }
 .side-btn:hover {
     background: #E0E8F0;
@@ -224,7 +218,6 @@ body {
     font-size: 12px;
     margin-bottom: 8px;
     border: 1px solid #284E7A;
-    border-radius: 0;
     flex-shrink: 0;
 }
 .split-container {
@@ -243,8 +236,6 @@ body {
 .win-section-box {
     background: #FFF;
     border: 1px solid #716F64;
-    border-radius: 0;
-    box-shadow: none;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -290,7 +281,6 @@ body {
     padding: 2px 4px;
     outline: none;
     font-size: 11px;
-    border-radius: 0;
 }
 .search-input {
     border: none;
@@ -353,7 +343,6 @@ body {
     text-align: left;
     border: 1px solid #716F64;
     cursor: pointer;
-    border-radius: 0;
 }
 .primary-btn {
     background: #3B6EA8;
@@ -395,8 +384,6 @@ body {
     background: #FFF;
     border: 1px solid #716F64;
     width: 400px;
-    box-shadow: none;
-    border-radius: 0;
 }
 .win-modal-header {
     background: #3B6EA8;
@@ -414,7 +401,6 @@ body {
     font-weight: bold;
     cursor: pointer;
     font-size: 12px;
-    border-radius: 0;
 }
 .win-modal-close:hover {
     background: #284E7A;
@@ -434,17 +420,14 @@ body {
     background: #FFF;
     font-family: Tahoma, Arial, sans-serif;
     font-size: 12px;
-    border-radius: 0;
 }
 .win-btn {
-    background: linear-gradient(to bottom, #F9F9F9 0%, #E1E1E1 100%);
     border: 1px solid #716F64;
     padding: 4px 12px;
     cursor: pointer;
     font-family: Tahoma, Arial, sans-serif;
     font-size: 12px;
     font-weight: bold;
-    border-radius: 0;
 }
 .win-btn:hover {
     background: #EAEAEA;

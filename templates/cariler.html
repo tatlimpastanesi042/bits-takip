@@ -81,7 +81,7 @@
                 <span>Cari İşlemleri</span>
                 <span id="hareket-count" class="section-count">Toplam  0</span>
                 <label class="checkbox-label" style="font-weight: normal;">
-                    <input type="checkbox" id="bakiye-goster" checked onchange="renderHareketler(currentFilteredHareketler)"> Bakiye Göster
+                    <input type="checkbox" id="bakiye-goster" checked onchange="filterHareketler()"> Bakiye Göster
                 </label>
             </div>
 
@@ -105,7 +105,6 @@
                             <th>Açıklama</th>
                             <th style="width: 100px; text-align: right;">Borç</th>
                             <th style="width: 100px; text-align: right;">Alacak</th>
-                            <!-- Bakiye sütunu dynamic olarak eklenir -->
                         </tr>
                     </thead>
                     <tbody id="hareket-tbody">
@@ -120,7 +119,7 @@
 
     </div>
 
-    <!-- SAĞ: Dikey Buton Sütunları (İki Grup: Üst ve Alt Bölüm Hizasında) -->
+    <!-- SAĞ: Dikey Buton Sütunları -->
     <div class="right-buttons-col">
 
         <!-- Üst Bölüm Sağ Butonları -->
@@ -151,8 +150,8 @@
 
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Tahsilat Makbuzu Bas</button>
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Ödeme Makbuzu Bas</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="background: #C05621; color: white;">Düzenle</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="background: #C05621; color: white;">Sil</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Düzenle</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Sil</button>
         </div>
 
     </div>
@@ -202,7 +201,6 @@
 <script>
 let selectedCariId = null;
 let allHareketler = [];
-let currentFilteredHareketler = [];
 
 function selectCariRow(row, cariId) {
     document.querySelectorAll('#cari-tbody tr').forEach(r => r.style.background = '#FFF');
@@ -215,7 +213,24 @@ function loadCariHareketleri(cariId) {
     fetch('/api/cari_hareketleri/' + cariId)
         .then(response => response.json())
         .then(data => {
-            allHareketler = data.hareketler;
+            // Kronolojik (eskiden yeniye) sıralama ile bakiye hesaplayabilmek için ters çeviriyoruz veya sıralıyoruz
+            // API'den en yeni üstte geliyor. Kronolojik bakiye için eskiden yeniye sıralayıp bakiye biriktiriyoruz.
+            let raw = data.hareketler;
+            // Tarihe göre artan (kronolojik) sıralama
+            raw.sort((a, b) => new Date(a.tarih) - new Date(b.tarih));
+
+            let runningBakiye = 0;
+            raw.forEach(h => {
+                let borc = parseFloat(h.borc) || 0;
+                let alacak = parseFloat(h.alacak) || 0;
+                runningBakiye += (borc - alacak);
+                h.bakiye = runningBakiye;
+            });
+
+            // Tabloda en yeni hareket üstte görünsün diye tekrar tarihe göre azalan (yeniden eskiye) sıralıyoruz
+            raw.sort((a, b) => new Date(b.tarih) - new Date(a.tarih));
+            allHareketler = raw;
+
             filterHareketler();
         })
         .catch(err => {
@@ -227,7 +242,6 @@ function renderHareketler(hareketler) {
     let theadRow = document.getElementById('hareket-thead-row');
     let bakiyeGoster = document.getElementById('bakiye-goster').checked;
 
-    // Thead güncelleme (Bakiye sütunu ekleme/kaldırma)
     if (bakiyeGoster) {
         if (!document.getElementById('th-bakiye')) {
             let th = document.createElement('th');
@@ -253,16 +267,12 @@ function renderHareketler(hareketler) {
         return;
     }
 
-    let runningBakiye = 0;
-
     hareketler.forEach(h => {
         let borc = parseFloat(h.borc) || 0;
         let alacak = parseFloat(h.alacak) || 0;
-        runningBakiye += (borc - alacak);
 
         let tr = document.createElement('tr');
 
-        // textContent ile güvenli basma (XSS önlemi / escape)
         let tdTarih = document.createElement('td'); tdTarih.textContent = h.tarih;
         let tdEvrak = document.createElement('td'); tdEvrak.textContent = h.evrak_no;
         let tdVade = document.createElement('td'); tdVade.textContent = h.vade;
@@ -289,7 +299,7 @@ function renderHareketler(hareketler) {
             let tdBakiye = document.createElement('td');
             tdBakiye.style.textAlign = 'right';
             tdBakiye.style.fontWeight = 'bold';
-            tdBakiye.textContent = formatMoney(runningBakiye);
+            tdBakiye.textContent = formatMoney(h.bakiye);
             tr.appendChild(tdBakiye);
         }
 
@@ -313,7 +323,7 @@ function filterHareketler() {
     let odeme = document.getElementById('filter-odeme').value.toLowerCase();
     let aciklama = document.getElementById('filter-aciklama').value.toLowerCase();
 
-    currentFilteredHareketler = allHareketler.filter(h => {
+    let filtered = allHareketler.filter(h => {
         let matchTarih = true;
         if (bas && h.tarih.substring(0, 10) < bas) matchTarih = false;
         if (bit && h.tarih.substring(0, 10) > bit) matchTarih = false;
@@ -324,7 +334,7 @@ function filterHareketler() {
         return matchTarih && matchEvrak && matchOdeme && matchAciklama;
     });
 
-    renderHareketler(currentFilteredHareketler);
+    renderHareketler(filtered);
 }
 
 function openYeniCariModal() {
@@ -335,7 +345,6 @@ function closeYeniCariModal() {
     document.getElementById('yeniCariModal').style.display = 'none';
 }
 
-// 4. Tek Fonksiyonda Birlikte Çalışan Filtreler
 function applyAllFilters() {
     let globalInput = document.getElementById('global-search').value.toLowerCase();
     let descCheck = document.getElementById('desc-search-check').checked;
@@ -350,12 +359,7 @@ function applyAllFilters() {
 
         let matchGlobal = true;
         if (globalInput) {
-            if (descCheck) {
-                // Cari İşlem Açıklamasında Ara (İleride genişletilebilir, şimdilik global metin)
-                matchGlobal = rowText.includes(globalInput);
-            } else {
-                matchGlobal = rowText.includes(globalInput);
-            }
+            matchGlobal = rowText.includes(globalInput);
         }
 
         let matchCols = true;
@@ -380,7 +384,6 @@ function applyAllFilters() {
     document.getElementById('cari-count').innerText = 'Toplam  ' + count;
 }
 
-// 5. Sıralama ve Ok İşaretleri (▲ veya ▼)
 let sortDirections = {};
 function sortTable(n) {
     let table = document.getElementById("cari-table");
@@ -391,7 +394,6 @@ function sortTable(n) {
     let dir = sortDirections[n] === "asc" ? "desc" : "asc";
     sortDirections[n] = dir;
 
-    // Ok işaretlerini sıfırla
     headers.forEach((th, idx) => {
         let span = th.querySelector(".sort-icon");
         if (span) span.innerText = idx === n ? (dir === "asc" ? " ▲" : " ▼") : "";

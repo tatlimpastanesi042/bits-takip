@@ -72,13 +72,29 @@ def tablo_guncelle():
     except:
         pass
 
-    # Eski kasa kayıtlarındaki açıklamalardan Cari ID: N ifadesini regex ile tarayıp cari_id sütununu dolduralım
+    # Eski kasa kayıtlarındaki açıklamalardan Cari ID: N veya unvan eşleşmesi ile cari_id dolduralım
     kasa_kayitlari = conn.execute("SELECT id, aciklama FROM kasa WHERE cari_id IS NULL").fetchall()
+    tum_cariler = conn.execute("SELECT id, restoran_adi FROM cariler").fetchall()
+    eslesen = 0
+    eslesmeyen = 0
     for k in kasa_kayitlari:
         match = re.search(r"Cari ID:\s*(\d+)", k['aciklama'])
         if match:
             c_id = int(match.group(1))
             conn.execute("UPDATE kasa SET cari_id = ? WHERE id = ?", (c_id, k['id']))
+            eslesen += 1
+        else:
+            # "Tahsilat (...): <cari unvanı> - ..." biçimini kontrol edelim
+            bulundu = False
+            for c in tum_cariler:
+                if f": {c['restoran_adi']} -" in k['aciklama'] or f": {c['restoran_adi']} -" in k['aciklama']:
+                    conn.execute("UPDATE kasa SET cari_id = ? WHERE id = ?", (c['id'], k['id']))
+                    eslesen += 1
+                    bulundu = True
+                    break
+            if not bulundu:
+                eslesmeyen += 1
+    print(f"Eski Kasa Kayıtları Eşleştirme Raporu -> Eşleşen: {eslesen}, Eşleşmeyen: {eslesmeyen}")
 
     conn.commit()
     conn.close()
