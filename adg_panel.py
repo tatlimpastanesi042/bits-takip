@@ -40,7 +40,7 @@ def tablo_guncelle():
     except:
         pass
     try:
-        conn.execute("ALTER TABLE kasa ADD COLUMN cari_id INTEGER")
+        conn.execute("ALTER TABLE satislar ADD COLUMN bakiye_etkiledi INTEGER DEFAULT 0")
     except:
         pass
 
@@ -252,12 +252,17 @@ def faturalar():
             else:
                 conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama, cari_id) VALUES (?, ?, ?, ?, ?)",
                              (tarih, 'GİRİŞ (Tahsilat)', tutar, f"Satış ({odeme_tipi}) - Cari ID: {cari_id}", cari_id))
+            bakiye_etkiledi = 0
         else:
             tutar = adet * urun['alis_fiyati']
             conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari + ? WHERE id = ?", (adet, urun_id))
+            bakiye_etkiledi = 0
+            if odeme_tipi == 'Açık Hesap':
+                conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (tutar, cari_id))
+                bakiye_etkiledi = 1
 
-        conn.execute("INSERT INTO satislar (cari_id, urun_id, tarih, adet, toplam_tutar, odeme_tipi, fatura_turu) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                     (cari_id, urun_id, tarih, adet, tutar, odeme_tipi, fatura_turu))
+        conn.execute("INSERT INTO satislar (cari_id, urun_id, tarih, adet, toplam_tutar, odeme_tipi, fatura_turu, bakiye_etkiledi) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                     (cari_id, urun_id, tarih, adet, tutar, odeme_tipi, fatura_turu, bakiye_etkiledi))
         conn.commit()
         return redirect(url_for('faturalar'))
 
@@ -285,6 +290,8 @@ def fatura_sil(fatura_id):
                 conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (fatura['toplam_tutar'], fatura['cari_id']))
         else:
             conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari - ? WHERE id = ?", (fatura['adet'], fatura['urun_id']))
+            if fatura['fatura_turu'] == 'Alış Faturası' and fatura['bakiye_etkiledi'] == 1:
+                conn.execute("UPDATE cariler SET bakiye = bakiye + ? WHERE id = ?", (fatura['toplam_tutar'], fatura['cari_id']))
 
         conn.execute("DELETE FROM satislar WHERE id = ?", (fatura_id,))
         conn.commit()
