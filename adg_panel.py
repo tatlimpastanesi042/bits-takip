@@ -13,6 +13,14 @@ def get_db():
 def tablo_guncelle():
     conn = get_db()
     try:
+        conn.execute("ALTER TABLE cariler ADD COLUMN grup TEXT DEFAULT 'MÜŞTERİ'")
+    except:
+        pass
+    try:
+        conn.execute("ALTER TABLE cariler ADD COLUMN vergi_no TEXT DEFAULT ''")
+    except:
+        pass
+    try:
         conn.execute("ALTER TABLE satislar ADD COLUMN odeme_tipi TEXT DEFAULT 'Açık Hesap'")
     except:
         pass
