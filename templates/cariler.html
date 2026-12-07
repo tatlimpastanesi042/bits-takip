@@ -390,29 +390,23 @@ function openDuzenleModal() {
         alert('Lütfen düzenlemek için bir cari seçiniz.');
         return;
     }
-    // Seçilen satırdan verileri al veya fetch et; tablodaki hücrelerden kolayca okuyabiliriz:
-    let row = document.querySelector(`#cari-tbody tr[data-id="${selectedCariId}"]`);
-    if (!row) {
-        alert('Cari bulunamadı.');
-        return;
-    }
-    let cells = row.getElementsByTagName('td');
-    let grup = cells[0].innerText;
-    let unvan = cells[1].innerText.trim();
-    let yetkili = cells[2].innerText;
-    let cep = cells[3].innerText;
-    let vergino = cells[4].innerText;
+    fetch('/api/cari/' + selectedCariId)
+        .then(response => response.json())
+        .then(cari => {
+            document.getElementById('duzenle_grup').value = cari.grup || 'MÜŞTERİ';
+            document.getElementById('duzenle_restoran_adi').value = cari.restoran_adi || '';
+            document.getElementById('duzenle_yetkili_kisi').value = cari.yetkili_kisi || '';
+            document.getElementById('duzenle_telefon').value = cari.telefon || '';
+            document.getElementById('duzenle_vergi_no').value = cari.vergi_no || '';
+            document.getElementById('duzenle_adres').value = cari.adres || '';
 
-    document.getElementById('duzenle_grup').value = grup;
-    document.getElementById('duzenle_restoran_adi').value = unvan;
-    document.getElementById('duzenle_yetkili_kisi').value = yetkili;
-    document.getElementById('duzenle_telefon').value = cep;
-    document.getElementById('duzenle_vergi_no').value = vergino;
-    // Adres tabloda yoksa boş bırakılabilir veya eklenene kadar boş kalır
-    document.getElementById('duzenle_adres').value = '';
-
-    document.getElementById('duzenleForm').action = '/cari_duzenle/' + selectedCariId;
-    document.getElementById('duzenleCariModal').style.display = 'flex';
+            document.getElementById('duzenleForm').action = '/cari_duzenle/' + selectedCariId;
+            document.getElementById('duzenleCariModal').style.display = 'flex';
+        })
+        .catch(err => {
+            console.error('Hata:', err);
+            alert('Cari bilgileri alınamadı.');
+        });
 }
 
 function closeDuzenleModal() {

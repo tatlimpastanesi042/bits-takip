@@ -152,8 +152,14 @@ def cari_duzenle(cari_id):
     return redirect(url_for('cariler'))
 
 # Cari Hareketleri API Endpoint
-@app.route('/api/cari_hareketleri/<int:cari_id>')
-def api_cari_hareketleri(cari_id):
+@app.route('/api/cari/<int:cari_id>')
+def api_cari_detay(cari_id):
+    conn = get_db()
+    cari = conn.execute("SELECT * FROM cariler WHERE id = ?", (cari_id,)).fetchone()
+    conn.close()
+    if cari:
+        return dict(cari)
+    return {}, 404
     conn = get_db()
     # Doğrudan cari_id ile sorgula (satislar ve kasa)
     satislar = conn.execute("""
