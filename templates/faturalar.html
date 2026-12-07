@@ -166,7 +166,7 @@
         <!-- 4) Çerçeveli Grup -->
         <div class="btn-group-box">
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="border: 1px solid #777; background: #FFF;">Fatura Düzelt</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="border: 1px solid #777; background: #FFF;">Fatura Sil</button>
+            <button onclick="faturaSil()" class="side-action-btn" style="border: 1px solid #777; background: #FFF;">Fatura Sil</button>
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="border: 1px solid #777; background: #FFF;">İptal Et</button>
         </div>
 
@@ -237,6 +237,23 @@ function applyFaturaFilters() {
     });
 
     document.getElementById('fatura-count').innerText = 'Toplam  ' + count;
+}
+
+function faturaSil() {
+    let checkedBoxes = Array.from(document.querySelectorAll('.row-select')).filter(cb => cb.checked);
+    if (checkedBoxes.length !== 1) {
+        alert('Lütfen bir fatura seçiniz.');
+        return;
+    }
+    let row = checkedBoxes[0].closest('tr');
+    let cells = row.getElementsByTagName('td');
+    let unvan = cells[1].innerText.trim();
+    let faturaNo = cells[9].innerText.trim(); // FAT-X
+    let id = faturaNo.replace('FAT-', '');
+
+    if (confirm(unvan + ' - ' + faturaNo + ' iptal edilsin/silinsin mi? Stok ve cari bakiye geri alınacaktır.')) {
+        window.location.href = '/fatura_sil/' + id;
+    }
 }
 </script>
 {% endblock %}
