@@ -151,6 +151,22 @@ def cari_duzenle(cari_id):
     conn.close()
     return redirect(url_for('cariler'))
 
+@app.route('/cari_sil/<int:cari_id>', methods=['POST'])
+def cari_sil(cari_id):
+    conn = get_db()
+    # satislar veya kasa tablosunda bu cariye ait hareket var mı kontrol et
+    satis_sayisi = conn.execute("SELECT COUNT(*) FROM satislar WHERE cari_id = ?", (cari_id,)).fetchone()[0]
+    kasa_sayisi = conn.execute("SELECT COUNT(*) FROM kasa WHERE cari_id = ?", (cari_id,)).fetchone()[0]
+
+    if satis_sayisi > 0 or kasa_sayisi > 0:
+        conn.close()
+        return "Bu carinin hareketleri var, silinemez", 400
+
+    conn.execute("DELETE FROM cariler WHERE id = ?", (cari_id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('cariler'))
+
 @app.route('/api/cari/<int:cari_id>')
 def api_cari_detay(cari_id):
     conn = get_db()

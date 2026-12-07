@@ -126,7 +126,7 @@
         <div class="btn-group-box">
             <button onclick="openYeniCariModal()" class="side-action-btn primary-btn">Yeni Cari Ekle</button>
             <button onclick="openDuzenleModal()" class="side-action-btn primary-btn">Düzenle</button>
-            <button onclick="alert('Silme özelliği yakında')" class="side-action-btn primary-btn">Sil</button>
+            <button onclick="cariSil()" class="side-action-btn primary-btn">Sil</button>
 
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Cari Banka Hesap</button>
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Mahsup Fişi</button>
@@ -411,6 +411,23 @@ function openDuzenleModal() {
 
 function closeDuzenleModal() {
     document.getElementById('duzenleCariModal').style.display = 'none';
+}
+
+function cariSil() {
+    if (!selectedCariId) {
+        alert('Lütfen silmek için bir cari seçiniz.');
+        return;
+    }
+    let row = document.querySelector(`#cari-tbody tr[data-id="${selectedCariId}"]`);
+    let unvan = row ? row.getElementsByTagName('td')[1].innerText.trim() : 'Bu cari';
+
+    if (confirm(unvan + ' silinsin mi?')) {
+        let form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/cari_sil/' + selectedCariId;
+        document.body.appendChild(form);
+        form.submit();
+    }
 }
 
 function applyAllFilters() {
