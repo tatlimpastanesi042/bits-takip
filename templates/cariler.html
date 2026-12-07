@@ -438,11 +438,11 @@ function cariBaglantiIslem(islemTuru) {
     if (islemTuru === 'tahsilat') {
         window.location.href = '/kasa?cari_id=' + selectedCariId;
     } else if (islemTuru === 'satis') {
-        window.location.href = '/faturalar?cari_id=' + selectedCariId;
+        window.location.href = '/faturalar?cari_id=' + selectedCariId + '&tur=satis';
     } else if (islemTuru === 'alis') {
-        window.location.href = '/faturalar?cari_id=' + selectedCariId;
+        window.location.href = '/faturalar?cari_id=' + selectedCariId + '&tur=alis';
     } else if (islemTuru === 'stoksuz_satis') {
-        window.location.href = '/faturalar?cari_id=' + selectedCariId;
+        window.location.href = '/faturalar?cari_id=' + selectedCariId + '&tur=stoksuz';
     }
 }
 
