@@ -138,10 +138,10 @@
 
         <!-- Alt Bölüm Sağ Butonları -->
         <div class="btn-group-box">
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn primary-btn">Cariye Stoksuz Satış</button>
-            <button onclick="window.location.href='/kasa'" class="side-action-btn primary-btn">Cariden Tahsilat Yap</button>
-            <button onclick="window.location.href='/faturalar'" class="side-action-btn primary-btn">Satış</button>
-            <button onclick="window.location.href='/faturalar'" class="side-action-btn primary-btn">Alış (F9)</button>
+            <button onclick="cariBaglantiIslem('stoksuz_satis')" class="side-action-btn primary-btn">Cariye Stoksuz Satış</button>
+            <button onclick="cariBaglantiIslem('tahsilat')" class="side-action-btn primary-btn">Cariden Tahsilat Yap</button>
+            <button onclick="cariBaglantiIslem('satis')" class="side-action-btn primary-btn">Satış</button>
+            <button onclick="cariBaglantiIslem('alis')" class="side-action-btn primary-btn">Alış (F9)</button>
 
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Cariye Ödeme Yap</button>
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Cariyi Alacaklandır</button>
@@ -427,6 +427,22 @@ function cariSil() {
         form.action = '/cari_sil/' + selectedCariId;
         document.body.appendChild(form);
         form.submit();
+    }
+}
+
+function cariBaglantiIslem(islemTuru) {
+    if (!selectedCariId) {
+        alert('Lütfen işlem yapabilmek için bir cari seçiniz.');
+        return;
+    }
+    if (islemTuru === 'tahsilat') {
+        window.location.href = '/kasa?cari_id=' + selectedCariId;
+    } else if (islemTuru === 'satis') {
+        window.location.href = '/faturalar?cari_id=' + selectedCariId;
+    } else if (islemTuru === 'alis') {
+        window.location.href = '/faturalar?cari_id=' + selectedCariId;
+    } else if (islemTuru === 'stoksuz_satis') {
+        window.location.href = '/faturalar?cari_id=' + selectedCariId;
     }
 }
 
