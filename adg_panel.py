@@ -134,6 +134,23 @@ def cariler():
     conn.close()
     return render_template('cariler.html', cariler=cariler_listesi)
 
+@app.route('/cari_duzenle/<int:cari_id>', methods=['POST'])
+def cari_duzenle(cari_id):
+    conn = get_db()
+    grup = request.form.get('grup', 'MÜŞTERİ')
+    restoran_adi = request.form.get('restoran_adi', '').strip()
+    yetkili_kisi = request.form.get('yetkili_kisi', '')
+    telefon = request.form.get('telefon', '')
+    vergi_no = request.form.get('vergi_no', '')
+    adres = request.form.get('adres', '')
+
+    if restoran_adi:
+        conn.execute("UPDATE cariler SET grup = ?, restoran_adi = ?, yetkili_kisi = ?, telefon = ?, vergi_no = ?, adres = ? WHERE id = ?",
+                     (grup, restoran_adi, yetkili_kisi, telefon, vergi_no, adres, cari_id))
+        conn.commit()
+    conn.close()
+    return redirect(url_for('cariler'))
+
 # Cari Hareketleri API Endpoint
 @app.route('/api/cari_hareketleri/<int:cari_id>')
 def api_cari_hareketleri(cari_id):

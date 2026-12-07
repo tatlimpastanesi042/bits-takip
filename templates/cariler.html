@@ -125,7 +125,7 @@
         <!-- Üst Bölüm Sağ Butonları -->
         <div class="btn-group-box">
             <button onclick="openYeniCariModal()" class="side-action-btn primary-btn">Yeni Cari Ekle</button>
-            <button onclick="alert('Düzenleme özelliği yakında')" class="side-action-btn primary-btn">Düzenle</button>
+            <button onclick="openDuzenleModal()" class="side-action-btn primary-btn">Düzenle</button>
             <button onclick="alert('Silme özelliği yakında')" class="side-action-btn primary-btn">Sil</button>
 
             <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Cari Banka Hesap</button>
@@ -193,6 +193,46 @@
             <div style="text-align: right; margin-top: 15px; display: flex; gap: 5px; justify-content: flex-end;">
                 <button type="submit" class="win-btn">Kaydet</button>
                 <button type="button" class="win-btn" onclick="closeYeniCariModal()">İptal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- CARİ DÜZENLE MODAL -->
+<div id="duzenleCariModal" class="win-modal-overlay">
+    <div class="win-modal-dialog">
+        <div class="win-modal-header">
+            <span>Cari Kart Düzenle</span>
+            <button type="button" class="win-modal-close" onclick="closeDuzenleModal()">X</button>
+        </div>
+        <form id="duzenleForm" method="POST" style="padding: 10px;">
+            <div class="form-group">
+                <label>Grup:</label>
+                <input type="text" id="duzenle_grup" name="grup" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Unvan / Firma Adı:</label>
+                <input type="text" id="duzenle_restoran_adi" name="restoran_adi" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Yetkili:</label>
+                <input type="text" id="duzenle_yetkili_kisi" name="yetkili_kisi" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Cep Telefonu:</label>
+                <input type="text" id="duzenle_telefon" name="telefon" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Vergi No:</label>
+                <input type="text" id="duzenle_vergi_no" name="vergi_no" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Adres:</label>
+                <textarea id="duzenle_adres" name="adres" class="form-control"></textarea>
+            </div>
+            <div style="text-align: right; margin-top: 15px; display: flex; gap: 5px; justify-content: flex-end;">
+                <button type="submit" class="win-btn">Güncelle</button>
+                <button type="button" class="win-btn" onclick="closeDuzenleModal()">İptal</button>
             </div>
         </form>
     </div>
@@ -343,6 +383,40 @@ function openYeniCariModal() {
 
 function closeYeniCariModal() {
     document.getElementById('yeniCariModal').style.display = 'none';
+}
+
+function openDuzenleModal() {
+    if (!selectedCariId) {
+        alert('Lütfen düzenlemek için bir cari seçiniz.');
+        return;
+    }
+    // Seçilen satırdan verileri al veya fetch et; tablodaki hücrelerden kolayca okuyabiliriz:
+    let row = document.querySelector(`#cari-tbody tr[data-id="${selectedCariId}"]`);
+    if (!row) {
+        alert('Cari bulunamadı.');
+        return;
+    }
+    let cells = row.getElementsByTagName('td');
+    let grup = cells[0].innerText;
+    let unvan = cells[1].innerText.trim();
+    let yetkili = cells[2].innerText;
+    let cep = cells[3].innerText;
+    let vergino = cells[4].innerText;
+
+    document.getElementById('duzenle_grup').value = grup;
+    document.getElementById('duzenle_restoran_adi').value = unvan;
+    document.getElementById('duzenle_yetkili_kisi').value = yetkili;
+    document.getElementById('duzenle_telefon').value = cep;
+    document.getElementById('duzenle_vergi_no').value = vergino;
+    // Adres tabloda yoksa boş bırakılabilir veya eklenene kadar boş kalır
+    document.getElementById('duzenle_adres').value = '';
+
+    document.getElementById('duzenleForm').action = '/cari_duzenle/' + selectedCariId;
+    document.getElementById('duzenleCariModal').style.display = 'flex';
+}
+
+function closeDuzenleModal() {
+    document.getElementById('duzenleCariModal').style.display = 'none';
 }
 
 function applyAllFilters() {
