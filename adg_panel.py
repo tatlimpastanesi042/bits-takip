@@ -151,7 +151,6 @@ def cari_duzenle(cari_id):
     conn.close()
     return redirect(url_for('cariler'))
 
-# Cari Hareketleri API Endpoint
 @app.route('/api/cari/<int:cari_id>')
 def api_cari_detay(cari_id):
     conn = get_db()
@@ -160,6 +159,10 @@ def api_cari_detay(cari_id):
     if cari:
         return dict(cari)
     return {}, 404
+
+# Cari Hareketleri API Endpoint
+@app.route('/api/cari_hareketleri/<int:cari_id>')
+def api_cari_hareketleri(cari_id):
     conn = get_db()
     # Doğrudan cari_id ile sorgula (satislar ve kasa)
     satislar = conn.execute("""
@@ -202,7 +205,7 @@ def api_cari_detay(cari_id):
             'tarih': k['tarih'],
             'evrak_no': k['evrak_no'],
             'vade': k['vade'],
-            'odeme_sekli': k['odeme_tipi'],
+            'odeme_sekli': k['odeme_sekli'],
             'aciklama': k['aciklama'],
             'borc': k['borc'],
             'alacak': k['alacak']
