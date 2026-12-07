@@ -335,6 +335,107 @@ def faturalar():
     conn.close()
     return render_template('faturalar.html', cariler=cariler, stoklar=stoklar, faturalar=faturalar_listesi)
 
+# Fatura Düzelt (Düzenleme)
+@app.route('/fatura_duzenle/<int:fatura_id>', methods=['POST'])
+def fatura_duzenle(fatura_id):
+    conn = get_db()
+    try:
+        fatura = conn.execute("SELECT * FROM satislar WHERE id = ?", (fatura_id,)).fetchone()
+        if not fatura:
+            conn.close()
+            return "Fatura bulunamadı", 404
+
+        yeni_cari_id = int(request.form['cari_id'])
+        yeni_urun_id = int(request.form['urun_id'])
+        yeni_adet = float(request.form['adet'])
+        yeni_odeme_tipi = request.form['odeme_tipi']
+        yeni_fatura_turu = request.form['fatura_turu']
+
+        # 3) Fatura türü değiştirilemesin
+        if yeni_fatura_turu != fatura['fatura_turu']:
+            conn.close()
+            return "Fatura türü değiştirilemez!", 400
+
+        # Eski nakit satış faturası güvenlik kontrolü (fatura_id yoksa)
+        if fatura['fatura_turu'] == 'Satış Faturası' and fatura['odeme_tipi'] != 'Açık Hesap':
+            kasa_var = conn.execute("SELECT COUNT(*) FROM kasa WHERE fatura_id = ?", (fatura_id,)).fetchone()[0]
+            if kasa_var == 0:
+                conn.close()
+                return "Bu fatura düzeltilemez, silip yeniden kesiniz", 400
+
+        # Birim fiyat ve tutar hesaplama
+        if yeni_urun_id == fatura['urun_id']:
+            eski_birim_fiyat = (fatura['toplam_tutar'] / fatura['adet']) if fatura['adet'] > 0 else 0
+            yeni_tutar = yeni_adet * eski_birim_fiyat
+        else:
+            urun_yeni = conn.execute("SELECT * FROM stoklar WHERE id = ?", (yeni_urun_id,)).fetchone()
+            if not urun_yeni:
+                conn.close()
+                return "Yeni ürün bulunamadı", 400
+            if yeni_fatura_turu == 'Satış Faturası':
+                yeni_tutar = yeni_adet * urun_yeni['satis_fiyati']
+            else:
+                yeni_tutar = yeni_adet * urun_yeni['alis_fiyati']
+
+        # 2) Stok kontrolü: Düzeltme sonrası etkilenen her ürünün stoku negatif olacaksa reddet ve rollback yap
+        # Etkilenen ürünleri kontrol edeceğiz (eski ürün ve yeni ürün)
+        # Önce eski etkileri geçici olarak geri alıp, yenileri uygulayarak stok kontrolü yapabiliriz (transaction içinde)
+
+        # --- ESKİ ETKİLERİ GERİ AL ---
+        if fatura['fatura_turu'] == 'Satış Faturası':
+            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari + ? WHERE id = ?", (fatura['adet'], fatura['urun_id']))
+            if fatura['odeme_tipi'] == 'Açık Hesap':
+                conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (fatura['toplam_tutar'], fatura['cari_id']))
+            else:
+                conn.execute("DELETE FROM kasa WHERE fatura_id = ?", (fatura_id,))
+        else:
+            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari - ? WHERE id = ?", (fatura['adet'], fatura['urun_id']))
+            if fatura['bakiye_etkiledi'] == 1:
+                conn.execute("UPDATE cariler SET bakiye = bakiye + ? WHERE id = ?", (fatura['toplam_tutar'], fatura['cari_id']))
+
+        # --- YENİ ETKİLERİ UYGULA ---
+        yeni_bakiye_etkiledi = 0
+        if yeni_fatura_turu == 'Satış Faturası':
+            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari - ? WHERE id = ?", (yeni_adet, yeni_urun_id))
+            if yeni_odeme_tipi == 'Açık Hesap':
+                conn.execute("UPDATE cariler SET bakiye = bakiye + ? WHERE id = ?", (yeni_tutar, yeni_cari_id))
+            else:
+                conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama, cari_id, fatura_id) VALUES (?, ?, ?, ?, ?, ?)",
+                             (fatura['tarih'], 'GİRİŞ (Tahsilat)', yeni_tutar, f"Satış ({yeni_odeme_tipi}) - Cari ID: {yeni_cari_id}", yeni_cari_id, fatura_id))
+        else:
+            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari + ? WHERE id = ?", (yeni_adet, yeni_urun_id))
+            # 1) Alış faturasında yeni bakiye_etkiledi: eski 0 ise yeni de 0 kalsın; eski 1 ise ödeme Açık Hesap olduğunda 1, değilse 0
+            if fatura['bakiye_etkiledi'] == 1 and yeni_odeme_tipi == 'Açık Hesap':
+                conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (yeni_tutar, yeni_cari_id))
+                yeni_bakiye_etkiledi = 1
+            else:
+                yeni_bakiye_etkiledi = 0
+
+        # Negatif stok kontrolü (etkilenen ürünler: fatura['urun_id'] ve yeni_urun_id)
+        etkilenen_urun_ids = set([fatura['urun_id'], yeni_urun_id])
+        for u_id in etkilenen_urun_ids:
+            stok_kontrol = conn.execute("SELECT stok_miktari FROM stoklar WHERE id = ?", (u_id,)).fetchone()
+            if stok_kontrol and stok_kontrol['stok_miktari'] < 0:
+                conn.rollback()
+                conn.close()
+                return "İşlem reddedildi: Stok miktarı negatif olamaz!", 400
+
+        # Satış kaydını güncelle
+        conn.execute("""
+            UPDATE satislar
+            SET cari_id = ?, urun_id = ?, adet = ?, toplam_tutar = ?, odeme_tipi = ?, bakiye_etkiledi = ?
+            WHERE id = ?
+        """, (yeni_cari_id, yeni_urun_id, yeni_adet, yeni_tutar, yeni_odeme_tipi, yeni_bakiye_etkiledi, fatura_id))
+
+        conn.commit()
+        conn.close()
+        return redirect(url_for('faturalar'))
+
+    except Exception as e:
+        conn.rollback()
+        conn.close()
+        return f"Hata oluştu: {str(e)}", 500
+
 # Fatura İptal / Silme
 @app.route('/fatura_sil/<int:fatura_id>')
 def fatura_sil(fatura_id):
