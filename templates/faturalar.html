@@ -1,76 +1,242 @@
 {% extends "base.html" %}
-{% block title %}Fatura Yönetimi - ADG ERP{% endblock %}
+{% block title %}Faturalar - ADG ERP{% endblock %}
 {% block content %}
-<div class="win-box">
-    <h3>Yeni Fatura / İrsaliye Düzenle</h3>
-    <form method="POST">
-        <div class="form-group">
-            <label>Fatura Türü:</label>
-            <select name="fatura_turu" class="form-control" required>
-                <option value="Satış Faturası">Satış Faturası (Carilere Mal Satışı)</option>
-                <option value="Alış Faturası">Alış Faturası (Tedarikçiden Mal Alımı)</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label>İlgili Cari / Firma:</label>
-            <select name="cari_id" class="form-control" required>
-                <option value="">-- Cari Seçin --</option>
-                {% for c in cariler %}
-                <option value="{{ c.id }}">{{ c.restoran_adi }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="form-group">
-            <label>Ürün Seçin:</label>
-            <select name="urun_id" class="form-control" required>
-                <option value="">-- Ürün Seçin --</option>
-                {% for s in stoklar %}
-                <option value="{{ s.id }}">{{ s.urun_adi }} (Stok: {{ s.stok_miktari }})</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="form-group">
-            <label>Adet / Miktar:</label>
-            <input type="number" step="0.01" name="adet" class="form-control" required placeholder="Örn: 10">
-        </div>
-        <div class="form-group">
-            <label>Ödeme Türü:</label>
-            <select name="odeme_tipi" class="form-control" required>
-                <option value="Açık Hesap">Açık Hesap (Borçlandır)</option>
-                <option value="Nakit">Nakit</option>
-                <option value="Kredi Kartı">Kredi Kartı</option>
-                <option value="Havale / EFT">Havale / EFT</option>
-            </select>
-        </div>
-        <button type="submit" class="win-btn">Faturayı Kaydet ve İşle</button>
-    </form>
+<!-- Sayfa Başlığı Şeridi -->
+<div class="page-title-bar">
+    Faturalar
 </div>
 
-<div class="win-box">
-    <h3>Kesilen Faturalar Geçmişi (Düzenleme / İptal)</h3>
-    <table class="win-table">
-        <tr>
-            <th>ID</th>
-            <th>Tür</th>
-            <th>Cari</th>
-            <th>Ürün</th>
-            <th>Tarih</th>
-            <th>Ödeme Tipi</th>
-            <th>Tutar</th>
-            <th>İşlem</th>
-        </tr>
-        {% for f in faturalar %}
-        <tr>
-            <td>{{ f.id }}</td>
-            <td><b>{{ f.fatura_turu }}</b></td>
-            <td>{{ f.restoran_adi }}</td>
-            <td>{{ f.urun_adi }}</td>
-            <td>{{ f.tarih }}</td>
-            <td>{{ f.odeme_tipi }}</td>
-            <td>{{ "%.2f"|format(f.toplam_tutar) }} TL</td>
-            <td><a href="/fatura_sil/{{ f.id }}" class="win-btn-danger" onclick="return confirm('Bu faturayı iptal etmek/silmek istediğinize emin misiniz? Stok ve cari bakiyeler geri alınacaktır.');">İptal Et / Sil</a></td>
-        </tr>
-        {% endfor %}
-    </table>
+<!-- DİK İKİ BÖLÜM (Sol İçerik / Sağ Buton Sütunu) -->
+<div class="split-container">
+
+    <!-- SOL: Tablolar ve Bölümler -->
+    <div class="left-section">
+
+        <!-- ÜST BÖLÜM: Fatura Bilgileri -->
+        <div class="win-section-box">
+
+            <!-- Gri Başlık Şeridi -->
+            <div class="win-section-header">
+                <span>Fatura Bilgileri</span>
+                <span id="fatura-count" class="section-count">Toplam  {{ faturalar|length }}</span>
+            </div>
+
+            <!-- Arama ve Filtre Çubuğu -->
+            <div class="filter-bar">
+                <div class="search-group">
+                    <span class="search-label">Arama:</span>
+                    <input type="text" id="global-search" class="search-input" placeholder="Fatura ara..." onkeyup="applyFaturaFilters()">
+                </div>
+            </div>
+
+            <!-- Sütun Filtre Satırı ve Tablo Konteyneri -->
+            <div class="table-container">
+                <table class="win-table" id="fatura-table">
+                    <thead>
+                        <tr class="table-header-row">
+                            <th style="width: 40px; text-align: center;"><input type="checkbox" id="select-all" onclick="toggleSelectAll(this)"></th>
+                            <th>Ünvan</th>
+                            <th style="width: 100px;">Tarih</th>
+                            <th style="width: 70px;">Saat</th>
+                            <th style="width: 90px; text-align: right;">Ara Toplam</th>
+                            <th style="width: 70px; text-align: right;">KDV</th>
+                            <th style="width: 100px; text-align: right;">Genel Toplam</th>
+                            <th style="width: 90px;">Ödeme Şekli</th>
+                            <th style="width: 110px;">Fatura Türü</th>
+                            <th style="width: 80px;">Fatura No</th>
+                            <th>Açıklama</th>
+                        </tr>
+                        <!-- Sütun Filtreleme Satırı -->
+                        <tr class="filter-row">
+                            <th></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                            <th><input type="text" placeholder="Filtre..." class="col-filter" onkeyup="applyFaturaFilters()"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="fatura-tbody">
+                        {% for f in faturalar %}
+                        <tr class="fatura-row">
+                            <td style="text-align: center;"><input type="checkbox" class="row-select"></td>
+                            <td><b>{{ f.restoran_adi }}</b></td>
+                            <td>{{ f.tarih.split(' ')[0] if f.tarih and ' ' in f.tarih else f.tarih }}</td>
+                            <td>{{ f.tarih.split(' ')[1] if f.tarih and ' ' in f.tarih else '' }}</td>
+                            <td style="text-align: right;">{{ f.toplam_tutar|trpara }}</td>
+                            <td style="text-align: right;"></td>
+                            <td style="text-align: right; font-weight: bold;">{{ f.toplam_tutar|trpara }}</td>
+                            <td>{{ f.odeme_tipi }}</td>
+                            <td><b>{{ f.fatura_turu }}</b></td>
+                            <td>FAT-{{ f.id }}</td>
+                            <td>{{ f.urun_adi }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <!-- ALT BÖLÜM: Mevcut Fatura Ekleme Formu -->
+        <div class="win-section-box" id="yeni-fatura-form-box" style="padding: 15px;">
+            <div class="win-section-header">
+                <span>Yeni Fatura / İrsaliye Düzenle</span>
+            </div>
+            <form method="POST" style="margin-top: 10px;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <div class="form-group">
+                        <label>Fatura Türü:</label>
+                        <select name="fatura_turu" class="form-control" required>
+                            <option value="Satış Faturası">Satış Faturası (Carilere Mal Satışı)</option>
+                            <option value="Alış Faturası">Alış Faturası (Tedarikçiden Mal Alımı)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>İlgili Cari / Firma:</label>
+                        <select name="cari_id" class="form-control" required>
+                            <option value="">-- Cari Seçin --</option>
+                            {% for c in cariler %}
+                            <option value="{{ c.id }}">{{ c.restoran_adi }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ürün Seçin:</label>
+                        <select name="urun_id" class="form-control" required>
+                            <option value="">-- Ürün Seçin --</option>
+                            {% for s in stoklar %}
+                            <option value="{{ s.id }}">{{ s.urun_adi }} (Stok: {{ s.stok_miktari }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Adet / Miktar:</label>
+                        <input type="number" step="0.01" name="adet" class="form-control" required placeholder="Örn: 10">
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Ödeme Türü:</label>
+                        <select name="odeme_tipi" class="form-control" required>
+                            <option value="Açık Hesap">Açık Hesap (Borçlandır)</option>
+                            <option value="Nakit">Nakit</option>
+                            <option value="Kredi Kartı">Kredi Kartı</option>
+                            <option value="Havale / EFT">Havale / EFT</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; text-align: right;">
+                    <button type="submit" class="win-btn" style="background: #0078D7; color: white; padding: 6px 15px; font-weight: bold;">Faturayı Kaydet ve İşle</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- SAĞ: Dikey Buton Sütunları -->
+    <div class="right-buttons-col">
+
+        <!-- 1) Mavi Grup -->
+        <div class="btn-group-box">
+            <button onclick="focusYeniFaturaForm('Satış Faturası')" class="side-action-btn primary-btn" style="background: #0078D7; color: white;">Yeni Satış Faturası (F1)</button>
+            <button onclick="focusYeniFaturaForm('Alış Faturası')" class="side-action-btn primary-btn" style="background: #0078D7; color: white;">Yeni Alış Faturası (F2)</button>
+        </div>
+
+        <!-- 2) Açık Grup -->
+        <div class="btn-group-box">
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Fatura Birleştir</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Satış İrsaliyesi</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Alış İrsaliyesi</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">İrsaliye Faturalandır</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Gelir / Gider İşle</button>
+        </div>
+
+        <!-- 3) Turuncu Grup -->
+        <div class="btn-group-box">
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Alış Faturasına Dönüştür</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Satış Faturasına Dönüştür</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Rapor (F6)</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Kopyala (F7)</button>
+        </div>
+
+        <!-- 4) Çerçeveli Grup -->
+        <div class="btn-group-box">
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="border: 1px solid #777; background: #FFF;">Fatura Düzelt</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="border: 1px solid #777; background: #FFF;">Fatura Sil</button>
+            <button onclick="alert('Bu özellik yakında')" class="side-action-btn" style="border: 1px solid #777; background: #FFF;">İptal Et</button>
+        </div>
+
+    </div>
+
 </div>
+
+<!-- ALT TURUNCU BUTON SATIRI -->
+<div style="margin-top: 15px; display: flex; gap: 5px; flex-wrap: wrap; background: #ECECEC; padding: 8px; border: 1px solid #CCC;">
+    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Fatura Görüntüle</button>
+    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Makbuz</button>
+    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">İrsaliye</button>
+    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Bilgi</button>
+    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Müstahsil</button>
+    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Ödeme Şeklini</button>
+    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Toplu</button>
+</div>
+
+<script>
+function focusYeniFaturaForm(tur) {
+    let selectTur = document.querySelector('select[name="fatura_turu"]');
+    if (selectTur) {
+        selectTur.value = tur;
+    }
+    let box = document.getElementById('yeni-fatura-form-box');
+    if (box) {
+        box.scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+function toggleSelectAll(source) {
+    let checkboxes = document.querySelectorAll('.row-select');
+    checkboxes.forEach(cb => cb.checked = source.checked);
+}
+
+function applyFaturaFilters() {
+    let globalInput = document.getElementById('global-search').value.toLowerCase();
+    let colFilters = Array.from(document.querySelectorAll('.col-filter')).map(input => input.value.toLowerCase());
+    let rows = document.querySelectorAll('#fatura-tbody tr');
+    let count = 0;
+
+    rows.forEach(row => {
+        let cells = row.getElementsByTagName('td');
+        let rowText = row.innerText.toLowerCase();
+
+        let matchGlobal = true;
+        if (globalInput) {
+            matchGlobal = rowText.includes(globalInput);
+        }
+
+        let matchCols = true;
+        for (let i = 0; i < colFilters.length; i++) {
+            if (colFilters[i] !== '') {
+                let cellText = cells[i] ? cells[i].innerText.toLowerCase() : '';
+                if (!cellText.includes(colFilters[i])) {
+                    matchCols = false;
+                    break;
+                }
+            }
+        }
+
+        if (matchGlobal && matchCols) {
+            row.style.display = '';
+            count++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    document.getElementById('fatura-count').innerText = 'Toplam  ' + count;
+}
+</script>
 {% endblock %}
