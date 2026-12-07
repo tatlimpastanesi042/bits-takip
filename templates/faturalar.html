@@ -83,57 +83,6 @@
 
         </div>
 
-        <!-- ALT BÖLÜM: Mevcut Fatura Ekleme Formu -->
-        <div class="win-section-box" id="yeni-fatura-form-box" style="padding: 15px;">
-            <div class="win-section-header">
-                <span>Yeni Fatura / İrsaliye Düzenle</span>
-            </div>
-            <form method="POST" style="margin-top: 10px;">
-                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
-                    <div class="form-group">
-                        <label>Fatura Türü:</label>
-                        <select name="fatura_turu" class="form-control" required>
-                            <option value="Satış Faturası">Satış Faturası (Carilere Mal Satışı)</option>
-                            <option value="Alış Faturası">Alış Faturası (Tedarikçiden Mal Alımı)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>İlgili Cari / Firma:</label>
-                        <select name="cari_id" class="form-control" required>
-                            <option value="">-- Cari Seçin --</option>
-                            {% for c in cariler %}
-                            <option value="{{ c.id }}">{{ c.restoran_adi }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Ürün Seçin:</label>
-                        <select name="urun_id" class="form-control" required>
-                            <option value="">-- Ürün Seçin --</option>
-                            {% for s in stoklar %}
-                            <option value="{{ s.id }}">{{ s.urun_adi }} (Stok: {{ s.stok_miktari }})</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Adet / Miktar:</label>
-                        <input type="number" step="0.01" name="adet" class="form-control" required placeholder="Örn: 10">
-                    </div>
-                    <div class="form-group" style="grid-column: span 2;">
-                        <label>Ödeme Türü:</label>
-                        <select name="odeme_tipi" class="form-control" required>
-                            <option value="Açık Hesap">Açık Hesap (Borçlandır)</option>
-                            <option value="Nakit">Nakit</option>
-                            <option value="Kredi Kartı">Kredi Kartı</option>
-                            <option value="Havale / EFT">Havale / EFT</option>
-                        </select>
-                    </div>
-                </div>
-                <div style="margin-top: 15px; text-align: right;">
-                    <button type="submit" class="win-btn" style="background: #0078D7; color: white; padding: 6px 15px; font-weight: bold;">Faturayı Kaydet ve İşle</button>
-                </div>
-            </form>
-        </div>
 
     </div>
 
@@ -142,8 +91,8 @@
 
         <!-- 1) Mavi Grup -->
         <div class="btn-group-box">
-            <button onclick="focusYeniFaturaForm('Satış Faturası')" class="side-action-btn primary-btn" style="background: #0078D7; color: white;">Yeni Satış Faturası (F1)</button>
-            <button onclick="focusYeniFaturaForm('Alış Faturası')" class="side-action-btn primary-btn" style="background: #0078D7; color: white;">Yeni Alış Faturası (F2)</button>
+            <button onclick="openYeniFaturaModal('Satış Faturası')" class="side-action-btn primary-btn" style="background: #0078D7; color: white;">Yeni Satış Faturası (F1)</button>
+            <button onclick="openYeniFaturaModal('Alış Faturası')" class="side-action-btn primary-btn" style="background: #0078D7; color: white;">Yeni Alış Faturası (F2)</button>
         </div>
 
         <!-- 2) Açık Grup -->
@@ -174,6 +123,60 @@
 
 </div>
 
+<!-- YENİ FATURA MODAL -->
+<div id="yeniFaturaModal" class="win-modal-overlay">
+    <div class="win-modal-dialog">
+        <div class="win-modal-header">
+            <span>Yeni Fatura / İrsaliye Düzenle</span>
+            <button type="button" class="win-modal-close" onclick="closeYeniFaturaModal()">X</button>
+        </div>
+        <form method="POST" style="padding: 10px;">
+            <div class="form-group">
+                <label>Fatura Türü:</label>
+                <select name="fatura_turu" id="modal_fatura_turu" class="form-control" required>
+                    <option value="Satış Faturası">Satış Faturası (Carilere Mal Satışı)</option>
+                    <option value="Alış Faturası">Alış Faturası (Tedarikçiden Mal Alımı)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>İlgili Cari / Firma:</label>
+                <select name="cari_id" id="modal_cari_id" class="form-control" required>
+                    <option value="">-- Cari Seçin --</option>
+                    {% for c in cariler %}
+                    <option value="{{ c.id }}">{{ c.restoran_adi }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Ürün Seçin:</label>
+                <select name="urun_id" class="form-control" required>
+                    <option value="">-- Ürün Seçin --</option>
+                    {% for s in stoklar %}
+                    <option value="{{ s.id }}">{{ s.urun_adi }} (Stok: {{ s.stok_miktari }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Adet / Miktar:</label>
+                <input type="number" step="0.01" name="adet" class="form-control" required placeholder="Örn: 10">
+            </div>
+            <div class="form-group">
+                <label>Ödeme Türü:</label>
+                <select name="odeme_tipi" class="form-control" required>
+                    <option value="Açık Hesap">Açık Hesap (Borçlandır)</option>
+                    <option value="Nakit">Nakit</option>
+                    <option value="Kredi Kartı">Kredi Kartı</option>
+                    <option value="Havale / EFT">Havale / EFT</option>
+                </select>
+            </div>
+            <div style="text-align: right; margin-top: 15px; display: flex; gap: 5px; justify-content: flex-end;">
+                <button type="submit" class="win-btn">Faturayı Kaydet ve İşle</button>
+                <button type="button" class="win-btn" onclick="closeYeniFaturaModal()">İptal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- ALT TURUNCU BUTON SATIRI -->
 <div style="margin-top: 15px; display: flex; gap: 5px; flex-wrap: wrap; background: #ECECEC; padding: 8px; border: 1px solid #CCC;">
     <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Fatura Görüntüle</button>
@@ -186,16 +189,38 @@
 </div>
 
 <script>
-function focusYeniFaturaForm(tur) {
-    let selectTur = document.querySelector('select[name="fatura_turu"]');
+function openYeniFaturaModal(tur) {
+    let selectTur = document.getElementById('modal_fatura_turu');
     if (selectTur) {
         selectTur.value = tur;
     }
-    let box = document.getElementById('yeni-fatura-form-box');
-    if (box) {
-        box.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.getElementById('yeniFaturaModal').style.display = 'flex';
 }
+
+function closeYeniFaturaModal() {
+    document.getElementById('yeniFaturaModal').style.display = 'none';
+}
+
+window.addEventListener('DOMContentLoaded', (event) => {
+    let params = new URLSearchParams(window.location.search);
+    let cariId = params.get('cari_id');
+    let tur = params.get('tur');
+
+    if (cariId || tur) {
+        let modalTur = 'Satış Faturası';
+        if (tur === 'alis') {
+            modalTur = 'Alış Faturası';
+        }
+        openYeniFaturaModal(modalTur);
+
+        if (cariId) {
+            let selectCari = document.getElementById('modal_cari_id');
+            if (selectCari) {
+                selectCari.value = cariId;
+            }
+        }
+    }
+});
 
 function toggleSelectAll(source) {
     let checkboxes = document.querySelectorAll('.row-select');
