@@ -351,6 +351,17 @@ def fatura_duzenle(fatura_id):
         yeni_odeme_tipi = request.form['odeme_tipi']
         yeni_fatura_turu = request.form['fatura_turu']
 
+        # (1) Yeni adet 0 veya daha küçükse işlemi reddet
+        if yeni_adet <= 0:
+            conn.close()
+            return "Adet 0'dan büyük olmalıdır", 400
+
+        # (2) Yeni cari_id veritabanında var mı kontrol et, yoksa reddet
+        cari_var = conn.execute("SELECT COUNT(*) FROM cariler WHERE id = ?", (yeni_cari_id,)).fetchone()[0]
+        if cari_var == 0:
+            conn.close()
+            return "Seçilen cari bulunamadı", 400
+
         # 3) Fatura türü değiştirilemesin
         if yeni_fatura_turu != fatura['fatura_turu']:
             conn.close()
