@@ -31,7 +31,8 @@ def veritabani_kur():
             birim TEXT,
             alis_fiyati REAL DEFAULT 0.0,
             satis_fiyati REAL DEFAULT 0.0,
-            stok_miktari REAL DEFAULT 0.0
+            stok_miktari REAL DEFAULT 0.0,
+            koli_ici REAL DEFAULT 1.0
         )
     """)
 
@@ -44,6 +45,7 @@ def veritabani_kur():
             tarih TEXT,
             adet REAL,
             toplam_tutar REAL,
+            carpan REAL DEFAULT 1.0,
             FOREIGN KEY(cari_id) REFERENCES cariler(id),
             FOREIGN KEY(urun_id) REFERENCES stoklar(id)
         )

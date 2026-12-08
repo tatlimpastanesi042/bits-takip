@@ -52,6 +52,14 @@ def tablo_guncelle():
         conn.execute("ALTER TABLE kasa ADD COLUMN fatura_id INTEGER")
     except:
         pass
+    try:
+        conn.execute("ALTER TABLE stoklar ADD COLUMN koli_ici REAL DEFAULT 1.0")
+    except:
+        pass
+    try:
+        conn.execute("ALTER TABLE satislar ADD COLUMN carpan REAL DEFAULT 1.0")
+    except:
+        pass
 
     try:
         conn.execute("""
@@ -271,6 +279,22 @@ def stoklar():
         satis_fiyati = float(request.form['satis_fiyati'] or 0)
         stok_miktari = float(request.form['stok_miktari'] or 0)
 
+        koli_ici_str = request.form.get('koli_ici', '').strip()
+        if koli_ici_str == '':
+            koli_ici = 1.0
+        else:
+            try:
+                koli_ici = float(koli_ici_str)
+            except ValueError:
+                conn.close()
+                flash("Çuval / Koli içi miktar geçersiz.")
+                return redirect(url_for('stoklar'))
+
+        if koli_ici <= 0:
+            conn.close()
+            flash("Çuval / Koli içi miktar 0'dan büyük olmalıdır.")
+            return redirect(url_for('stoklar'))
+
         # Aynı ürün adıyla kayıt var mı kontrol et (büyük/küçük harf duyarsız)
         mevcut = conn.execute("SELECT COUNT(*) FROM stoklar WHERE LOWER(urun_adi) = LOWER(?)", (urun_adi,)).fetchone()[0]
         if mevcut > 0:
@@ -278,8 +302,8 @@ def stoklar():
             flash("Bu ürün zaten var, listeden stok girişi yapın.")
             return redirect(url_for('stoklar'))
 
-        conn.execute("INSERT INTO stoklar (urun_adi, birim, alis_fiyati, satis_fiyati, stok_miktari) VALUES (?, ?, ?, ?, ?)",
-                     (urun_adi, birim, alis_fiyati, satis_fiyati, stok_miktari))
+        conn.execute("INSERT INTO stoklar (urun_adi, birim, alis_fiyati, satis_fiyati, stok_miktari, koli_ici) VALUES (?, ?, ?, ?, ?, ?)",
+                     (urun_adi, birim, alis_fiyati, satis_fiyati, stok_miktari, koli_ici))
         conn.commit()
         flash("Stok kartı başarıyla eklendi.")
         return redirect(url_for('stoklar'))

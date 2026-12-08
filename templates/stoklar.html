@@ -35,6 +35,10 @@
             <label>Stok Miktarı:</label>
             <input type="number" step="0.01" name="stok_miktari" class="form-control" value="0.0">
         </div>
+        <div class="form-group">
+            <label>Çuval / Koli İçi Miktar (boşsa 1):</label>
+            <input type="number" step="0.01" name="koli_ici" class="form-control" placeholder="Örn: 12 veya 1">
+        </div>
         <button type="submit" class="win-btn">Stok Kartını Kaydet</button>
     </form>
 </div>
@@ -46,6 +50,7 @@
             <th>ID</th>
             <th>Ürün Adı</th>
             <th>Birim</th>
+            <th>Çuval İçi</th>
             <th>Alış Fiyatı</th>
             <th>Satış Fiyatı</th>
             <th>Stok Miktarı</th>
@@ -56,6 +61,7 @@
             <td>{{ s.id }}</td>
             <td><b>{{ s.urun_adi }}</b></td>
             <td>{{ s.birim }}</td>
+            <td>{{ s.koli_ici if s.koli_ici is not none else 1.0 }}</td>
             <td>{{ "%.2f"|format(s.alis_fiyati) }} TL</td>
             <td>{{ "%.2f"|format(s.satis_fiyati) }} TL</td>
             <td style="font-weight: bold; color: {% if s.stok_miktari > 0 %}#28A745{% else %}#DC3545{% endif %};">{{ s.stok_miktari }}</td>
