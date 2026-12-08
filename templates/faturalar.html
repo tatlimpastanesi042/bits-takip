@@ -6,6 +6,17 @@
     Faturalar
 </div>
 
+<!-- Flask Flash Mesajları (Hata ve Başarı Uyarıları) -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div style="background: #F8D7DA; color: #721C24; padding: 10px 15px; margin: 10px 16px; border: 1px solid #F5C6CB; border-radius: 4px; font-weight: bold;">
+    {% for category, message in messages %}
+        <div>{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
 <!-- DİK İKİ BÖLÜM (Sol İçerik / Sağ Buton Sütunu) -->
 <div class="split-container">
 

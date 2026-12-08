@@ -1,9 +1,10 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
 import re
 from datetime import datetime
 
 app = Flask(__name__)
+app.secret_key = 'adg_erp_secret_key'
 DB_PATH = r"C:\Users\Hp\claude-deneme\adg_muhasebe.db"
 
 def get_db():
@@ -354,25 +355,29 @@ def fatura_duzenle(fatura_id):
         # (1) Yeni adet 0 veya daha küçükse işlemi reddet
         if yeni_adet <= 0:
             conn.close()
-            return "Adet 0'dan büyük olmalıdır", 400
+            flash("Adet 0'dan büyük olmalıdır.")
+            return redirect(url_for('faturalar'))
 
         # (2) Yeni cari_id veritabanında var mı kontrol et, yoksa reddet
         cari_var = conn.execute("SELECT COUNT(*) FROM cariler WHERE id = ?", (yeni_cari_id,)).fetchone()[0]
         if cari_var == 0:
             conn.close()
-            return "Seçilen cari bulunamadı", 400
+            flash("Seçilen cari bulunamadı.")
+            return redirect(url_for('faturalar'))
 
         # 3) Fatura türü değiştirilemesin
         if yeni_fatura_turu != fatura['fatura_turu']:
             conn.close()
-            return "Fatura türü değiştirilemez!", 400
+            flash("Fatura türü değiştirilemez!")
+            return redirect(url_for('faturalar'))
 
         # Eski nakit satış faturası güvenlik kontrolü (fatura_id yoksa)
         if fatura['fatura_turu'] == 'Satış Faturası' and fatura['odeme_tipi'] != 'Açık Hesap':
             kasa_var = conn.execute("SELECT COUNT(*) FROM kasa WHERE fatura_id = ?", (fatura_id,)).fetchone()[0]
             if kasa_var == 0:
                 conn.close()
-                return "Bu fatura düzeltilemez, silip yeniden kesiniz", 400
+                flash("Bu fatura düzeltilemez, silip yeniden kesiniz.")
+                return redirect(url_for('faturalar'))
 
         # Birim fiyat ve tutar hesaplama
         if yeni_urun_id == fatura['urun_id']:
@@ -429,7 +434,8 @@ def fatura_duzenle(fatura_id):
             if stok_kontrol and stok_kontrol['stok_miktari'] < 0:
                 conn.rollback()
                 conn.close()
-                return "İşlem reddedildi: Stok miktarı negatif olamaz!", 400
+                flash("İşlem reddedildi: Stok miktarı negatif olamaz!")
+                return redirect(url_for('faturalar'))
 
         # Satış kaydını güncelle
         conn.execute("""
@@ -445,7 +451,8 @@ def fatura_duzenle(fatura_id):
     except Exception as e:
         conn.rollback()
         conn.close()
-        return f"Hata oluştu: {str(e)}", 500
+        flash(f"Hata oluştu: {str(e)}")
+        return redirect(url_for('faturalar'))
 
 # Fatura İptal / Silme
 @app.route('/fatura_sil/<int:fatura_id>')
