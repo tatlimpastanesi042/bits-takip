@@ -1,6 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Stok Yönetimi - ADG ERP{% endblock %}
 {% block content %}
+<!-- Flask Flash Mesajları (Hata ve Başarı Uyarıları) -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div style="background: #F8D7DA; color: #721C24; padding: 10px 15px; margin: 10px 0; border: 1px solid #F5C6CB; border-radius: 4px; font-weight: bold;">
+    {% for category, message in messages %}
+        <div>{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
 <div class="win-box">
     <h3>Yeni Ürün / Stok Kartı Ekle</h3>
     <form method="POST">
@@ -38,6 +49,7 @@
             <th>Alış Fiyatı</th>
             <th>Satış Fiyatı</th>
             <th>Stok Miktarı</th>
+            <th style="width: 180px;">Stok Girişi</th>
         </tr>
         {% for s in stoklar %}
         <tr>
@@ -47,6 +59,12 @@
             <td>{{ "%.2f"|format(s.alis_fiyati) }} TL</td>
             <td>{{ "%.2f"|format(s.satis_fiyati) }} TL</td>
             <td style="font-weight: bold; color: {% if s.stok_miktari > 0 %}#28A745{% else %}#DC3545{% endif %};">{{ s.stok_miktari }}</td>
+            <td>
+                <form action="/stok_hareket/{{ s.id }}" method="POST" style="display: flex; gap: 5px; margin: 0;">
+                    <input type="number" step="0.01" name="miktar" class="form-control" placeholder="Miktar" required style="width: 80px; padding: 2px 5px;">
+                    <button type="submit" class="win-btn" style="padding: 2px 8px; font-size: 12px;">Uygula</button>
+                </form>
+            </td>
         </tr>
         {% endfor %}
     </table>

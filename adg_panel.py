@@ -265,19 +265,55 @@ def cari_ekstre(cari_id):
 def stoklar():
     conn = get_db()
     if request.method == 'POST':
-        urun_adi = request.form['urun_adi']
+        urun_adi = request.form['urun_adi'].strip()
         birim = request.form['birim']
         alis_fiyati = float(request.form['alis_fiyati'] or 0)
         satis_fiyati = float(request.form['satis_fiyati'] or 0)
         stok_miktari = float(request.form['stok_miktari'] or 0)
+
+        # Aynı ürün adıyla kayıt var mı kontrol et (büyük/küçük harf duyarsız)
+        mevcut = conn.execute("SELECT COUNT(*) FROM stoklar WHERE LOWER(urun_adi) = LOWER(?)", (urun_adi,)).fetchone()[0]
+        if mevcut > 0:
+            conn.close()
+            flash("Bu ürün zaten var, listeden stok girişi yapın.")
+            return redirect(url_for('stoklar'))
+
         conn.execute("INSERT INTO stoklar (urun_adi, birim, alis_fiyati, satis_fiyati, stok_miktari) VALUES (?, ?, ?, ?, ?)",
                      (urun_adi, birim, alis_fiyati, satis_fiyati, stok_miktari))
         conn.commit()
+        flash("Stok kartı başarıyla eklendi.")
         return redirect(url_for('stoklar'))
 
     stoklar_listesi = conn.execute("SELECT * FROM stoklar").fetchall()
     conn.close()
     return render_template('stoklar.html', stoklar=stoklar_listesi)
+
+@app.route('/stok_hareket/<int:stok_id>', methods=['POST'])
+def stok_hareket(stok_id):
+    conn = get_db()
+    try:
+        miktar = float(request.form.get('miktar', 0))
+    except ValueError:
+        conn.close()
+        flash("Geçersiz miktar değeri.")
+        return redirect(url_for('stoklar'))
+
+    if miktar == 0:
+        conn.close()
+        flash("Miktar 0 olamaz.")
+        return redirect(url_for('stoklar'))
+
+    stok = conn.execute("SELECT * FROM stoklar WHERE id = ?", (stok_id,)).fetchone()
+    if not stok:
+        conn.close()
+        flash("Stok kartı bulunamadı.")
+        return redirect(url_for('stoklar'))
+
+    conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari + ? WHERE id = ?", (miktar, stok_id))
+    conn.commit()
+    conn.close()
+    flash("Stok miktarı güncellendi.")
+    return redirect(url_for('stoklar'))
 
 # 4. Fatura Yönetimi
 @app.route('/faturalar', methods=['GET', 'POST'])
@@ -327,7 +363,7 @@ def faturalar():
     cariler = conn.execute("SELECT * FROM cariler").fetchall()
     stoklar = conn.execute("SELECT * FROM stoklar").fetchall()
     faturalar_listesi = conn.execute("""
-        SELECT satislar.id, cariler.restoran_adi, stoklar.urun_adi, satislar.tarih, satislar.adet, satislar.toplam_tutar, satislar.odeme_tipi, satislar.fatura_turu
+        SELECT satislar.id, cariler.restoran_adi, stoklar.urun_adi, satislar.tarih, satislar.adet, satislar.toplam_tutar, satislar.odeme_tipi, satislar.fatura_turu, satislar.cari_id, satislar.urun_id
         FROM satislar
         JOIN cariler ON satislar.cari_id = cariler.id
         JOIN stoklar ON satislar.urun_id = stoklar.id
