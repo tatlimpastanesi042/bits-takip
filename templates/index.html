@@ -1,58 +1,94 @@
 {% extends "base.html" %}
 {% block title %}Genel Durum - ADG ERP{% endblock %}
 {% block content %}
-<div style="margin-bottom: 15px;">
-    <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1A3452;">Genel Durum ve İş Özeti</h2>
-    <div class="cards-grid">
-        <div class="card-item">
-            <h4>Kayıtlı Cari Sayısı</h4>
-            <p>{{ cari_sayisi }}</p>
+<div style="margin-bottom: 10px;">
+    <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 4px 8px; font-weight: bold; font-size: 11px; margin-bottom: 8px;">
+        Duyurular
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; background: #F0F0F0; border: 1px solid #ACACAC; padding: 6px 10px; margin-bottom: 8px; font-size: 11px;">
+        <div>
+            <span style="color: #008000; font-weight: bold;">Okunan Duyurular</span> &nbsp;&nbsp;&nbsp; <b>9</b>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            <span style="color: #CC0000; font-weight: bold;">Okunmayan Duyurular:</span> &nbsp;&nbsp; <b>0</b>
         </div>
-        <div class="card-item" style="border-left-color: #28a745;">
-            <h4>Ürün Çeşidi</h4>
-            <p>{{ stok_sayisi }}</p>
-        </div>
-        <div class="card-item" style="border-left-color: #17a2b8;">
-            <h4>Toplam Satış Cirosu</h4>
-            <p>{{ "%.2f"|format(toplam_satis) }} TL</p>
-        </div>
-        <div class="card-item" style="border-left-color: #ffc107;">
-            <h4>Toplam Tahsilat</h4>
-            <p>{{ "%.2f"|format(toplam_tahsilat) }} TL</p>
+        <div>
+            <button style="background: #E3E3E3; border: 1px solid #7A7A7A; padding: 2px 12px; cursor: pointer; font-family: Tahoma; font-size: 11px;" onclick="alert('Duyuru okundu olarak işaretlendi.')">Oku</button>
+            <button style="background: #3B6EA8; color: white; border: 1px solid #284E7A; padding: 2px 12px; cursor: pointer; font-family: Tahoma; font-size: 11px;" onclick="alert('Tüm duyurular gösteriliyor.')">Tümünü</button>
         </div>
     </div>
-</div>
 
-<div class="win-box">
-    <h3>Hızlı Erişim ve İşlem Menüsü</h3>
-    <p>Üst araç çubuğundaki hızlı erişim butonlarını (veya <b>F3 - F12</b> tuşlarını) kullanarak sık kullanılan ön muhasebe işlemlerine anında ulaşabilirsiniz.</p>
-    <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
-        <a href="/faturalar" class="win-btn" style="text-decoration: none; color: #000; display: inline-block;">🧾 Fatura Kes (Alış / Satış)</a>
-        <a href="/kasa" class="win-btn" style="text-decoration: none; color: #000; display: inline-block; background: #e2f0d9;">💵 Kasa Tahsilat / Ödeme</a>
-        <a href="/bankalar" class="win-btn" style="text-decoration: none; color: #000; display: inline-block; background: #d9e1f2;">🏛️ Banka İşlemleri</a>
-        <a href="/raporlar" class="win-btn" style="text-decoration: none; color: #000; display: inline-block; background: #fff2cc;">📊 Finansal Raporlar</a>
-    </div>
-</div>
-
-<div class="win-box">
-    <h3>Sistem Bilgisi</h3>
-    <table class="win-table">
-        <tr>
-            <th style="width: 200px;">Program Adı</th>
-            <td>ADG ERP Profesyonel Ön Muhasebe Sistemi</td>
-        </tr>
-        <tr>
-            <th>Veritabanı</th>
-            <td>SQLite (adg_muhasebe.db)</td>
-        </tr>
-        <tr>
-            <th>Aktif Dönem</th>
-            <td>2026</td>
-        </tr>
-        <tr>
-            <th>Durum</th>
-            <td><span style="color: green; font-weight: bold;">● Sistem Aktif ve Çalışır Durumda</span></td>
-        </tr>
+    <table style="width: 100%; border-collapse: collapse; background: white; border: 1px solid #ACACAC; font-size: 11px;">
+        <thead>
+            <tr style="background: #E6E6E6; border-bottom: 1px solid #ACACAC; text-align: left;">
+                <th style="padding: 5px; border-right: 1px solid #ACACAC;">Başlık</th>
+                <th style="padding: 5px; width: 120px;">Tarih</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
+                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('04 Nisan 2026 Planlı Bakım Çalışması detayı.')">04 Nisan 2026 Planlı Bakım Çalışması</td>
+                <td style="padding: 4px 5px;">04.04.2026</td>
+            </tr>
+            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
+                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('29 Ekim e-Belge Planlı Bakım.')">29 Ekim 2025 e-Belge Planlı Bakım Çalışması</td>
+                <td style="padding: 4px 5px;">27.10.2025</td>
+            </tr>
+            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
+                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('Önemli Hatırlatma detayları.')">Önemli Hatırlatma !</td>
+                <td style="padding: 4px 5px;">19.06.2025</td>
+            </tr>
+            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
+                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('Kurban Bayramınız Kutlu Olsun!')">Kurban Bayramınız Kutlu Olsun !</td>
+                <td style="padding: 4px 5px;">05.06.2025</td>
+            </tr>
+            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
+                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('E-arşiv Faturalarda Yeni Düzenleme.')">E-arşiv Faturalarda Yeni Düzenleme</td>
+                <td style="padding: 4px 5px;">03.04.2025</td>
+            </tr>
+            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
+                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('ÖKC Zorunluluğu Hakkında.')">ÖKC Zorunluluğu Hakkında</td>
+                <td style="padding: 4px 5px;">27.02.2025</td>
+            </tr>
+            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
+                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('e-Belge Planlı Bakım Çalışması.')">e-Belge Planlı Bakım Çalışması</td>
+                <td style="padding: 4px 5px;">13.12.2024</td>
+            </tr>
+            <tr style="background: #EAF2D3;">
+                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('Güncelleme Yayınlandı!')">Güncelleme Yayınlandı!</td>
+                <td style="padding: 4px 5px;">13.11.2024</td>
+            </tr>
+        </tbody>
     </table>
+</div>
+
+<div style="display: flex; gap: 15px; align-items: center; margin: 10px 0; font-size: 11px;">
+    <div>İlk Tarih <input type="text" value="01.12.2026" style="width: 80px; padding: 2px; border: 1px solid #ACACAC;"> 📅</div>
+    <div>Son Tarih <input type="text" value="31.12.2026" style="width: 80px; padding: 2px; border: 1px solid #ACACAC;"> 📅</div>
+    <button style="background: #3B6EA8; color: white; border: 1px solid #284E7A; padding: 3px 15px; cursor: pointer; font-family: Tahoma; font-size: 11px;" onclick="alert('Veriler güncellendi.')">Yenile</button>
+</div>
+
+<div style="display: flex; gap: 15px;">
+    <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 10px; display: flex; align-items: center; gap: 15px;">
+        <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 10px;">🧾</div>
+        <div>
+            <div style="font-size: 18px; font-weight: bold; color: #000;">{{ "%.2f"|format(toplam_satis) }}</div>
+            <div style="font-size: 11px; color: #666;">Günlük Satış</div>
+        </div>
+    </div>
+    <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 10px; display: flex; align-items: center; gap: 15px;">
+        <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 10px;">📊</div>
+        <div>
+            <div style="font-size: 18px; font-weight: bold; color: #000;">0,00</div>
+            <div style="font-size: 11px; color: #666;">Toplam Alacaklandırma</div>
+        </div>
+    </div>
+    <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 10px; display: flex; align-items: center; gap: 15px;">
+        <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 10px;">📉</div>
+        <div>
+            <div style="font-size: 18px; font-weight: bold; color: #000;">0,00</div>
+            <div style="font-size: 11px; color: #666;">Toplam Borçlandırma</div>
+        </div>
+    </div>
 </div>
 {% endblock %}
