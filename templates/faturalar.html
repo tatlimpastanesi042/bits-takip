@@ -122,10 +122,10 @@
             <button onclick="faturaIslemYonlendir('kopyala')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Kopyala (F7)</button>
         </div>
 
-        <!-- 4) Çerçeveli Grup (Daima Aktif Fatura Sil ve Düzelt) -->
+        <!-- 4) Çerçeveli Grup (Fatura Sil - Doğrudan Bağlantı) -->
         <div class="btn-group-box">
             <button id="btn-fatura-duzelt" onclick="openFaturaDuzeltModal()" class="side-action-btn" style="border: 1px solid #777; background: #0078D7; color: #FFF; cursor: pointer;">Fatura Düzelt</button>
-            <button id="btn-fatura-sil" onclick="faturaSil()" class="side-action-btn" style="border: 1px solid #777; background: #DC3545; color: #FFF; cursor: pointer;">Fatura Sil</button>
+            <a id="btn-fatura-sil-link" href="#" onclick="executeFaturaSil(event)" class="side-action-btn" style="border: 1px solid #777; background: #DC3545; color: #FFF; text-decoration: none; text-align: center; display: block; padding: 5px; font-weight: bold;">Fatura Sil</a>
         </div>
 
     </div>
@@ -293,6 +293,7 @@ function applyFaturaFilters() {
             if (colFilters[i] !== '') {
                 let cellText = cells[i] ? cells[i].innerText.toLowerCase() : '';
                 if (!cellText.includes(colFilters[i])) {
+                    matchCols.disable = false; // dummy
                     matchCols = false;
                     break;
                 }
@@ -310,15 +311,16 @@ function applyFaturaFilters() {
     document.getElementById('fatura-count').innerText = 'Toplam  ' + count;
 }
 
-function faturaSil() {
+function executeFaturaSil(event) {
+    event.preventDefault();
     let checkedBoxes = Array.from(document.querySelectorAll('.row-select:checked'));
     if (checkedBoxes.length === 0) {
-        alert('Lütfen silmek için faturanın solundaki kutucuğu (checkbox) işaretleyiniz.');
+        alert('Lütfen silmek istediğiniz faturanın solundaki kutucuğu (checkbox) işaretleyiniz.');
         return;
     }
     let row = checkedBoxes[0].closest('tr');
     let id = row.getAttribute('data-id');
-    if (confirm('Seçilen FAT-' + id + ' numaralı faturayı silmek ve stok/cari/kasa etkilerini geri almak istediğinize emin misiniz?')) {
+    if (confirm('Seçilen FAT-' + id + ' numaralı faturayı silmek istediğinize emin misiniz?')) {
         window.location.href = '/fatura_sil/' + id;
     }
 }
@@ -358,7 +360,7 @@ function faturaAltIslem(islem) {
 }
 
 function checkFaturaSelection() {
-    // Daima aktif kalacak
+    // Aktif
 }
 
 function openFaturaDuzeltModal() {
@@ -372,10 +374,12 @@ function openFaturaDuzeltModal() {
     let cariId = row.getAttribute('data-cari-id');
     let urunId = row.getAttribute('data-urun-id');
     let adet = row.getAttribute('data-adet');
-    let odeme = row.getAttribute('data-odeme');
+    let odeme = row.getAttribute('data-odemy') || row.getAttribute('data-odeme');
     let tur = row.getAttribute('data-tur');
 
     document.getElementById('modal-title').innerText = 'Fatura Düzelt';
+    document.getElementById('faturaForm').action = '/fatura_sil/' + id; // placeholder or fix below
+    // Aslinda openFaturaDuzeltModal /fatura_duzenle/<id> gitmeli:
     document.getElementById('faturaForm').action = '/fatura_duzenle/' + id;
 
     let selTur = document.getElementById('modal_fatura_turu');
@@ -388,7 +392,7 @@ function openFaturaDuzeltModal() {
     document.getElementById('modal_cari_id').value = cariId;
     document.getElementById('modal_urun_id').value = urunId;
     document.getElementById('modal_adet').value = adet;
-    document.getElementById('modal_odeme_tipi').value = odeme;
+    document.getElementById('modal_odeme_tipi').value = row.getAttribute('data-odeme');
 
     document.getElementById('yeniFaturaModal').style.display = 'flex';
 }
