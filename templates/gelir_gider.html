@@ -54,10 +54,10 @@
             </div>
         </div>
 
-        <!-- Sağ Mavi Buton Sütunu (1. Grup) -->
+        <!-- Sağ Mavi Buton Sütunu (1. Grup - Ekle, Düzenle, Sil, Kategori Ata) -->
         <div style="width: 170px; background: #E3E3E3; border: 1px solid #716F64; padding: 3px; display: flex; flex-direction: column; gap: 3px;">
             <div style="font-weight: bold; background: #3B6EA8; color: white; padding: 3px; text-align: center;">Gelir / Gider</div>
-            <button onclick="openYeniKalemModal()" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 5px; text-align: left; cursor: pointer; font-weight: bold;">+ Ekle</button>
+            <button onclick="openYeniKalemModal()" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 5px; text-align: left; cursor: pointer; font-weight: bold;">Ekle</button>
             <button onclick="alert('Düzenleme için kalem seçiniz.')" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 5px; text-align: left; cursor: pointer; font-weight: bold;">Düzenle</button>
             <button onclick="alert('Silme için kalem seçiniz.')" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 5px; text-align: left; cursor: pointer; font-weight: bold;">Sil</button>
             <button onclick="alert('Kategori atama.')" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 5px; text-align: left; cursor: pointer; font-weight: bold;">Kategori Ata</button>
@@ -127,7 +127,7 @@
             </div>
         </div>
 
-        <!-- Sağ Mavi Buton Sütunu (2. Grup) -->
+        <!-- Sağ Mavi Buton Sütunu (2. Grup - Gelir İşle, Gider İşle, Öde/Tahsil Et, Düzelt, Sil, Çıkış) -->
         <div style="width: 170px; background: #E3E3E3; border: 1px solid #716F64; padding: 3px; display: flex; flex-direction: column; gap: 3px;">
             <div style="font-weight: bold; background: #3B6EA8; color: white; padding: 3px; text-align: center;">Gelir Gider İşlemleri</div>
             <button onclick="openGelirGiderModal('GİRİŞ (Tahsilat)')" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 5px; text-align: left; cursor: pointer; font-weight: bold;">Gelir İşle</button>
@@ -186,7 +186,7 @@
     </div>
 </div>
 
-<!-- GELİR / GİDERS İŞLE MODALI -->
+<!-- GELİR / GİDER İŞLE MODALI -->
 <div id="gelirGiderModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); justify-content: center; align-items: center; z-index: 2000;">
     <div style="background: #ECE9ED; border: 1px solid #716F64; width: 380px; box-shadow: 3px 3px 8px rgba(0,0,0,0.3);">
         <div style="background: #3B6EA8; color: white; padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; font-weight: bold;">
