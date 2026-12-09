@@ -1,93 +1,144 @@
 {% extends "base.html" %}
-{% block title %}Üretim ve Maliyet Modülü - ADG ERP{% endblock %}
+{% block title %}Üretim Modülü - ADG ERP{% endblock %}
 {% block content %}
-<div style="margin-bottom: 15px;">
-    <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1A3452;">🛠️ Üretim, Hammadde ve Gider Maliyet Analizi</h2>
-    <p style="font-size: 11px; color: #555;">Un, yağ, ceviz, şeker gibi hammaddelerinizi (Alış Faturaları) ve genel giderlerinizi (Elektrik, Su, İşçilik vb.) birleştirerek net ürün maliyeti ve karlılık hesaplayın.</p>
+<div class="split-container" style="height: calc(100vh - 100px); display: flex;">
+
+    <!-- SOL İÇERİK ALANI -->
+    <div class="left-section" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 5px;">
+
+        <!-- ÜST TABLO: Üretim / Reçete Tanımları -->
+        <div class="win-section-box" style="flex: 1; margin-bottom: 5px; display: flex; flex-direction: column;">
+            <div class="win-section-header" style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 4px 8px; font-weight: bold; font-size: 11px; display: flex; justify-content: space-between;">
+                <span>Üretim ve Reçete Listesi</span>
+                <span>Toplam {{ receteler|length }}</span>
+            </div>
+            <div class="filter-bar" style="padding: 4px; background: #F0F0F0; border-bottom: 1px solid #ACACAC;">
+                <input type="text" class="search-input" placeholder="Arama..." style="width: 100%; padding: 3px; font-size: 11px;">
+            </div>
+            <div class="table-container" style="flex: 1; overflow-y: auto; background: white; border: 1px solid #ACACAC;">
+                <table class="win-table" style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                    <thead>
+                        <tr style="background: #E6E6E6; border-bottom: 1px solid #ACACAC; text-align: left;">
+                            <th style="padding: 5px; border-right: 1px solid #ACACAC;">Üretilen Ürün</th>
+                            <th style="padding: 5px; border-right: 1px solid #ACACAC;">Kullanılan Hammadde</th>
+                            <th style="padding: 5px; border-right: 1px solid #ACACAC; width: 80px;">Miktar</th>
+                            <th style="padding: 5px; border-right: 1px solid #ACACAC; width: 100px; text-align: right;">Hammadde Maliyeti</th>
+                            <th style="padding: 5px; border-right: 1px solid #ACACAC; width: 90px; text-align: right;">Gider Payı</th>
+                            <th style="padding: 5px; width: 100px; text-align: right;">Toplam Maliyet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in receteler %}
+                        <tr style="border-bottom: 1px solid #E0E0E0;">
+                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0;"><b>{{ r.urun_adi }}</b></td>
+                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0;">{{ r.hammadde_adi }}</td>
+                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0;">{{ r.miktar }} {{ r.birim }}</td>
+                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; text-align: right;">{{ (r.miktar * r.alis_fiyati)|trpara }} TL</td>
+                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; text-align: right;">{{ r.gider_payi|trpara }} TL</td>
+                            <td style="padding: 4px 5px; text-align: right; font-weight: bold; color: #900;">{{ ((r.miktar * r.alis_fiyati) + r.gider_payi)|trpara }} TL</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 15px; color: #666;">Kayıtlı üretim reçetesi bulunamadı. Sağdaki "Üret/Ekle" butonu ile yeni reçete ekleyin.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ALT TABLO: Üretim Emirleri / Geçmişi -->
+        <div class="win-section-box" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="win-section-header" style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 4px 8px; font-weight: bold; font-size: 11px;">
+                Üretim ve Maliyet Özeti
+            </div>
+            <div class="table-container" style="flex: 1; overflow-y: auto; background: white; border: 1px solid #ACACAC; padding: 10px; font-size: 11px;">
+                <p>Bu alanda tanımlanan reçetelerin hammadde sarfiyatları ve genel üretim giderleri özetlenir. Sağdaki menüden yeni hammadde, reçete ekleyebilir veya silebilirsiniz.</p>
+            </div>
+        </div>
+
+        <!-- ALT ÖZET KARTLARI -->
+        <div style="display: flex; gap: 10px; margin-top: 5px;">
+            <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 8px; display: flex; align-items: center; gap: 10px;">
+                <div style="font-size: 14px; font-weight: bold; color: #008000;">{{ receteler|length }}</div>
+                <div style="font-size: 11px; color: #555;">Toplam Reçete</div>
+            </div>
+            <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 8px; display: flex; align-items: center; gap: 10px;">
+                <div style="font-size: 14px; font-weight: bold; color: #0078D7;">{{ stoklar|length }}</div>
+                <div style="font-size: 11px; color: #555;">Stok / Hammadde Kartı</div>
+            </div>
+            <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 8px; display: flex; align-items: center; gap: 10px;">
+                <div style="font-size: 14px; font-weight: bold; color: #900;">Aktif</div>
+                <div style="font-size: 11px; color: #555;">Maliyet Motoru</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SAĞ BUTON SÜTUNU (Görseldeki gibi mavi ERP butonları) -->
+    <div class="right-buttons-col" style="width: 170px; background: #E3E3E3; border-left: 1px solid #999; padding: 5px; display: flex; flex-direction: column; gap: 4px;">
+        <div style="background: #1A3452; color: white; padding: 4px; font-size: 11px; font-weight: bold; text-align: center; margin-bottom: 2px;">Üretim İşlemleri</div>
+
+        <button onclick="openUretimModal()" class="side-action-btn primary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 8px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">+ Reçete / Üret Ekle</button>
+        <button onclick="window.location.href='/stoklar'" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 8px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">🌾 Hammadde / Stok Ekle</button>
+        <button onclick="window.location.href='/kasa'" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 8px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">💵 Gider / Masraf İşle</button>
+        <div style="border-top: 1px solid #AAA; margin: 4px 0;"></div>
+        <button onclick="alert('Seçili reçete detayları.')" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 8px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">🔍 Reçete Detay</button>
+        <button onclick="alert('Rapor ekranı.')" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 8px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">📊 Maliyet Raporu</button>
+        <button onclick="window.location.href='/'" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 8px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">🚪 Ana Sayfa</button>
+    </div>
+
 </div>
 
-<div style="display: flex; gap: 15px; margin-bottom: 20px;">
-    <div style="flex: 1;" class="win-box">
-        <h3>1. Üretim / Reçete Tanımla</h3>
-        <form method="POST" action="/uretim">
+<!-- YENİ REÇETE / ÜRETİM MODALI -->
+<div id="uretimModal" class="win-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); justify-content: center; align-items: center; z-index: 2000;">
+    <div class="win-modal-dialog" style="background: #ECECEC; border: 1px solid #716F64; width: 420px; box-shadow: 4px 4px 10px rgba(0,0,0,0.3);">
+        <div class="win-modal-header" style="background: #3B6EA8; color: white; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 12px;">
+            <span>Yeni Ürün Reçetesi ve Maliyet Tanımla</span>
+            <button type="button" class="win-modal-close" onclick="closeUretimModal()" style="background: transparent; border: none; color: white; font-weight: bold; cursor: pointer; font-size: 14px;">X</button>
+        </div>
+        <form method="POST" action="/uretim" style="padding: 15px; font-size: 11px;">
             <input type="hidden" name="action" value="yeni_recete">
-            <table style="width: 100%; font-size: 11px;" cellpadding="4">
-                <tr>
-                    <td style="width: 120px;">Nihai Ürün:</td>
-                    <td>
-                        <select name="urun_id" style="width: 100%; padding: 3px;" required>
-                            <option value="">-- Ürün Seçin --</option>
-                            {% for s in stoklar %}
-                            <option value="{{ s.id }}">{{ s.urun_adi }} (Satış Fiyatı: {{ s.satis_fiyati|trpara }} TL)</option>
-                            {% endfor %}
-                        </select>
-                    </td>
-                </tr>
-                <tr>
-                    <td>Kullanılan Hammadde:</td>
-                    <td>
-                        <select name="hammadde_id" style="width: 100%; padding: 3px;" required>
-                            <option value="">-- Hammadde Seçin (Un, Şeker vb.) --</option>
-                            {% for s in stoklar %}
-                            <option value="{{ s.id }}">{{ s.urun_adi }} (Alış: {{ s.alis_fiyati|trpara }} TL / {{ s.birim }})</option>
-                            {% endfor %}
-                        </select>
-                    </td>
-                </tr>
-                <tr>
-                    <td>Miktar (Birim):</td>
-                    <td><input type="number" step="0.001" name="miktar" placeholder="Örn: 2 (2 kg un)" style="width: 100%; padding: 3px;" required></td>
-                </tr>
-                <tr>
-                    <td>Genel Gider Payı (TL):</td>
-                    <td><input type="number" step="0.01" name="gider_payi" placeholder="Elektrik/İşçilik payı (Opsiyonel)" style="width: 100%; padding: 3px;" value="0"></td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td><button type="submit" class="win-btn" style="background: #3B6EA8; color: white; padding: 5px 15px; cursor: pointer;">Reçeteye Ekle / Maliyet Hesapla</button></td>
-                </tr>
-            </table>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label style="display: block; margin-bottom: 3px; font-weight: bold;">Nihai Ürün:</label>
+                <select name="urun_id" class="form-control" style="width: 100%; padding: 4px;" required>
+                    <option value="">-- Ürün Seçin --</option>
+                    {% for s in stoklar %}
+                    <option value="{{ s.id }}">{{ s.urun_adi }} (Satış Fiyatı: {{ s.satis_fiyati|trpara }} TL)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label style="display: block; margin-bottom: 3px; font-weight: bold;">Kullanılan Hammadde (Un, Yağ, Ceviz vb.):</label>
+                <select name="hammadde_id" class="form-control" style="width: 100%; padding: 4px;" required>
+                    <option value="">-- Hammadde Seçin --</option>
+                    {% for s in stoklar %}
+                    <option value="{{ s.id }}">{{ s.urun_adi }} (Alış: {{ s.alis_fiyati|trpara }} TL / {{ s.birim }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label style="display: block; margin-bottom: 3px; font-weight: bold;">Kullanılan Miktar:</label>
+                <input type="number" step="0.001" name="miktar" class="form-control" style="width: 100%; padding: 4px;" required placeholder="Örn: 2 (2 kg)">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 3px; font-weight: bold;">Genel Gider / İşçilik Payı (TL):</label>
+                <input type="number" step="0.01" name="gider_payi" class="form-control" style="width: 100%; padding: 4px;" value="0">
+            </div>
+            <div style="text-align: right; display: flex; gap: 5px; justify-content: flex-end;">
+                <button type="submit" class="win-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 5px 15px; cursor: pointer;">Reçeteyi Kaydet</button>
+                <button type="button" class="win-btn" onclick="closeUretimModal()" style="padding: 5px 15px; cursor: pointer;">İptal</button>
+            </div>
         </form>
     </div>
 </div>
 
-<div class="win-box">
-    <h3>📋 Ürün Reçeteleri ve Maliyet Tablosu</h3>
-    <table class="win-table" style="font-size: 11px; width: 100%; border-collapse: collapse;" border="1">
-        <thead>
-            <tr style="background: #E6E6E6;">
-                <th>ID</th>
-                <th>Üretilen Ürün</th>
-                <th>Hammadde</th>
-                <th>Kullanılan Miktar</th>
-                <th>Hammadde Maliyeti</th>
-                <th>Genel Gider Payı</th>
-                <th>Toplam Maliyet</th>
-                <th>İşlem</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for r in receteler %}
-            <tr>
-                <td>{{ r.id }}</td>
-                <td><b>{{ r.urun_adi }}</b></td>
-                <td>{{ r.hammadde_adi }}</td>
-                <td>{{ r.miktar }}</td>
-                <td>{{ (r.miktar * r.alis_fiyati)|trpara }} TL</td>
-                <td>{{ r.gider_payi|trpara }} TL</td>
-                <td style="color: #900; font-weight: bold;">{{ ((r.miktar * r.alis_fiyati) + r.gider_payi)|trpara }} TL</td>
-                <td>
-                    <form method="POST" action="/uretim_sil/{{ r.id }}" style="display:inline;">
-                        <button type="submit" onclick="return confirm('Silmek istediğinize emin misiniz?');" style="background:#cc0000; color:white; border:none; padding:2px 6px; cursor:pointer;">Sil</button>
-                    </form>
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="8" style="text-align: center; padding: 10px; color: #666;">Henüz ürün reçetesi tanımlanmamış. Yukarıdan hammadde ve ürün eşleştirerek maliyet çıkarabilirsiniz.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+<script>
+function openUretimModal() {
+    document.getElementById('uretimModal').style.display = 'flex';
+}
+function closeUretimModal() {
+    document.getElementById('uretimModal').style.display = 'none';
+}
+</script>
 {% endblock %}
