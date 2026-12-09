@@ -749,4 +749,4 @@ def bankalar():
     return render_template('bankalar.html', bankalar_listesi=bankalar_listesi, hareketler_listesi=hareketler_listesi, toplam_banka_bakiye=toplam_banka_bakiye)
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=False, port=5000)
