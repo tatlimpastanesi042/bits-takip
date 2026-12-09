@@ -506,7 +506,37 @@ def faturalar():
     conn.close()
     return render_template('faturalar.html', cariler=cariler, stoklar=stoklar, bankalar=bankalar, faturalar=faturalar_listesi)
 
-# Fatura Düzelt (Düzenleme)
+@app.route('/api/hizli_cari_ekle', methods=['POST'])
+def api_hizli_cari_ekle():
+    conn = get_db()
+    restoran_adi = request.form.get('restoran_adi', '').strip()
+    telefon = request.form.get('telefon', '')
+    grup = request.form.get('grup', 'MÜŞTERİ')
+    if restoran_adi:
+        cursor = conn.execute("INSERT INTO cariler (restoran_adi, telefon, grup) VALUES (?, ?, ?)", (restoran_adi, telefon, grup))
+        conn.commit()
+        yeni_id = cursor.lastrowid
+        conn.close()
+        return {'success': True, 'id': yeni_id, 'restoran_adi': restoran_adi}
+    conn.close()
+    return {'success': False}, 400
+
+@app.route('/api/hizli_stok_ekle', methods=['POST'])
+def api_hizli_stok_ekle():
+    conn = get_db()
+    urun_adi = request.form.get('urun_adi', '').strip()
+    birim = request.form.get('birim', 'Adet')
+    alis_fiyati = float(request.form.get('alis_fiyati') or 0)
+    satis_fiyati = float(request.form.get('satis_fiyati') or 0)
+    if urun_adi:
+        cursor = conn.execute("INSERT INTO stoklar (urun_adi, birim, alis_fiyati, satis_fiyati, stok_miktari) VALUES (?, ?, ?, ?, 0)",
+                              (urun_adi, birim, alis_fiyati, satis_fiyati))
+        conn.commit()
+        yeni_id = cursor.lastrowid
+        conn.close()
+        return {'success': True, 'id': yeni_id, 'urun_adi': urun_adi, 'satis_fiyati': satis_fiyati, 'alis_fiyati': alis_fiyati}
+    conn.close()
+    return {'success': False}, 400
 @app.route('/fatura_duzenle/<int:fatura_id>', methods=['POST'])
 def fatura_duzenle(fatura_id):
     conn = get_db()

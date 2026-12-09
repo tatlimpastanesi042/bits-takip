@@ -134,7 +134,7 @@
 
 <!-- YENİ FATURA MODAL -->
 <div id="yeniFaturaModal" class="win-modal-overlay">
-    <div class="win-modal-dialog">
+    <div class="win-modal-dialog" style="width: 480px;">
         <div class="win-modal-header">
             <span id="modal-title">Yeni Fatura / İrsaliye Düzenle</span>
             <button type="button" class="win-modal-close" onclick="closeYeniFaturaModal()">X</button>
@@ -148,24 +148,35 @@
                 </select>
                 <input type="hidden" name="fatura_turu" id="hidden_fatura_turu" disabled>
             </div>
+
+            <!-- CARİ SEÇİMİ VE HIZLI EKLEME -->
             <div class="form-group">
                 <label>İlgili Cari / Firma:</label>
-                <select name="cari_id" id="modal_cari_id" class="form-control" required>
-                    <option value="">-- Cari Seçin --</option>
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <input type="text" id="cari-arama-input" class="form-control" placeholder="Cari ara (yazmaya başla)..." style="flex: 1;" onkeyup="cariFiltrele()">
+                    <button type="button" class="win-btn" onclick="openHizliCariModal()" style="background: #28A745; color: white; padding: 3px 8px;" title="Yeni Cari Ekle">+ Yeni Cari</button>
+                </div>
+                <select name="cari_id" id="modal_cari_id" class="form-control" size="4" style="margin-top: 4px; height: 75px;" required>
                     {% for c in cariler %}
                     <option value="{{ c.id }}">{{ c.restoran_adi }}</option>
                     {% endfor %}
                 </select>
             </div>
+
+            <!-- ÜRÜN SEÇİMİ VE HIZLI EKLEME -->
             <div class="form-group">
                 <label>Ürün Seçin:</label>
-                <select name="urun_id" id="modal_urun_id" class="form-control" required>
-                    <option value="">-- Ürün Seçin --</option>
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <input type="text" id="urun-arama-input" class="form-control" placeholder="Ürün ara (yazmaya başla)..." style="flex: 1;" onkeyup="urunFiltrele()">
+                    <button type="button" class="win-btn" onclick="openHizliStokModal()" style="background: #28A745; color: white; padding: 3px 8px;" title="Yeni Stok Kartı Ekle">+ Yeni Stok</button>
+                </div>
+                <select name="urun_id" id="modal_urun_id" class="form-control" size="4" style="margin-top: 4px; height: 75px;" required>
                     {% for s in stoklar %}
-                    <option value="{{ s.id }}">{{ s.urun_adi }} (Stok: {{ s.stok_miktari }})</option>
+                    <option value="{{ s.id }}">{{ s.urun_adi }} (Stok: {{ s.stok_miktari }} | Fiyat: {{ s.satis_fiyati|trpara }} TL)</option>
                     {% endfor %}
                 </select>
             </div>
+
             <div class="form-group">
                 <label>Adet / Miktar:</label>
                 <input type="number" step="0.01" name="adet" id="modal_adet" class="form-control" required placeholder="Örn: 10">
@@ -196,6 +207,59 @@
     </div>
 </div>
 
+<!-- HIZLI CARİ EKLEME MODALI -->
+<div id="hizliCariModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); justify-content: center; align-items: center; z-index: 3000;">
+    <div style="background: #ECE9ED; border: 1px solid #716F64; width: 350px; padding: 15px;">
+        <h3 style="margin-top: 0; font-size: 13px; color: #1A3452;">Hızlı Cari Kartı Ekle</h3>
+        <div style="margin-bottom: 8px;">
+            <label style="display: block; font-weight: bold; font-size: 11px;">Cari / Ünvan Adı:</label>
+            <input type="text" id="yeni_restoran_adi" class="form-control" style="width: 100%; padding: 3px;" required>
+        </div>
+        <div style="margin-bottom: 8px;">
+            <label style="display: block; font-weight: bold; font-size: 11px;">Telefon:</label>
+            <input type="text" id="yeni_telefon" class="form-control" style="width: 100%; padding: 3px;">
+        </div>
+        <div style="margin-bottom: 12px;">
+            <label style="display: block; font-weight: bold; font-size: 11px;">Grup:</label>
+            <select id="yeni_grup" class="form-control" style="width: 100%; padding: 3px;">
+                <option value="MÜŞTERİ">MÜŞTERİ</option>
+                <option value="TOPTANCI">TOPTANCI</option>
+            </select>
+        </div>
+        <div style="text-align: right; display: flex; gap: 5px; justify-content: flex-end;">
+            <button type="button" class="win-btn" onclick="hizliCariKaydet()" style="background: #28A745; color: white;">Kaydet ve Seç</button>
+            <button type="button" class="win-btn" onclick="closeHizliCariModal()">İptal</button>
+        </div>
+    </div>
+</div>
+
+<!-- HIZLI STOK EKLEME MODALI -->
+<div id="hizliStokModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); justify-content: center; align-items: center; z-index: 3000;">
+    <div style="background: #ECE9ED; border: 1px solid #716F64; width: 350px; padding: 15px;">
+        <h3 style="margin-top: 0; font-size: 13px; color: #1A3452;">Hızlı Stok Kartı Ekle</h3>
+        <div style="margin-bottom: 8px;">
+            <label style="display: block; font-weight: bold; font-size: 11px;">Ürün Adı:</label>
+            <input type="text" id="yeni_urun_adi" class="form-control" style="width: 100%; padding: 3px;" required>
+        </div>
+        <div style="margin-bottom: 8px;">
+            <label style="display: block; font-weight: bold; font-size: 11px;">Birim:</label>
+            <input type="text" id="yeni_birim" class="form-control" style="width: 100%; padding: 3px;" value="Adet">
+        </div>
+        <div style="margin-bottom: 8px;">
+            <label style="display: block; font-weight: bold; font-size: 11px;">Alış Fiyatı (TL):</label>
+            <input type="number" step="0.01" id="yeni_alis_fiyati" class="form-control" style="width: 100%; padding: 3px;" value="0">
+        </div>
+        <div style="margin-bottom: 12px;">
+            <label style="display: block; font-weight: bold; font-size: 11px;">Satış Fiyatı (TL):</label>
+            <input type="number" step="0.01" id="yeni_satis_fiyati" class="form-control" style="width: 100%; padding: 3px;" value="0">
+        </div>
+        <div style="text-align: right; display: flex; gap: 5px; justify-content: flex-end;">
+            <button type="button" class="win-btn" onclick="hizliStokKaydet()" style="background: #28A745; color: white;">Kaydet ve Seç</button>
+            <button type="button" class="win-btn" onclick="closeHizliStokModal()">İptal</button>
+        </div>
+    </div>
+</div>
+
 <!-- ALT TURUNCU BUTON SATIRI -->
 <div style="margin-top: 15px; display: flex; gap: 5px; flex-wrap: wrap; background: #ECECEC; padding: 8px; border: 1px solid #CCC;">
     <button onclick="faturaAltIslem('goruntule')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Fatura Görüntüle</button>
@@ -208,6 +272,123 @@
 </div>
 
 <script>
+// Cari Arama Filtresi
+function cariFiltrele() {
+    let filtre = document.getElementById('cari-arama-input').value.toLowerCase();
+    let select = document.getElementById('modal_cari_id');
+    let options = select.getElementsByTagName('option');
+    for (let i = 0; i < options.length; i++) {
+        let txt = options[i].text.toLowerCase();
+        if (txt.includes(filtre) || options[i].value === '') {
+            options[i].style.display = '';
+        } else {
+            options[i].style.display = 'none';
+        }
+    }
+}
+
+// Ürün Arama Filtresi
+function urunFiltrele() {
+    let filtre = document.getElementById('urun-arama-input').value.toLowerCase();
+    let select = document.getElementById('modal_urun_id');
+    let options = select.getElementsByTagName('option');
+    for (let i = 0; i < options.length; i++) {
+        let txt = options[i].text.toLowerCase();
+        if (txt.includes(filtre) || options[i].value === '') {
+            options[i].style.display = '';
+        } else {
+            options[i].style.display = 'none';
+        }
+    }
+}
+
+// Hızlı Cari Modalı
+function openHizliCariModal() {
+    document.getElementById('yeni_restoran_adi').value = '';
+    document.getElementById('yeni_telefon').value = '';
+    document.getElementById('hizliCariModal').style.display = 'flex';
+}
+function closeHizliCariModal() {
+    document.getElementById('hizliCariModal').style.display = 'none';
+}
+function hizliCariKaydet() {
+    let adi = document.getElementById('yeni_restoran_adi').value.trim();
+    let tel = document.getElementById('yeni_telefon').value.trim();
+    let grp = document.getElementById('yeni_grup').value;
+    if (!adi) {
+        alert('Lütfen cari ünvanı giriniz.');
+        return;
+    }
+    let formData = new URLSearchParams();
+    formData.append('restoran_adi', adi);
+    formData.append('telefon', tel);
+    formData.append('grup', grp);
+
+    fetch('/api/hizli_cari_ekle', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            let select = document.getElementById('modal_cari_id');
+            let opt = document.createElement('option');
+            opt.value = data.id;
+            opt.text = data.restoran_adi;
+            opt.selected = true;
+            select.add(opt);
+            closeHizliCariModal();
+        } else {
+            alert('Cari eklenirken hata oluştu.');
+        }
+    });
+}
+
+// Hızlı Stok Modalı
+function openHizliStokModal() {
+    document.getElementById('yeni_urun_adi').value = '';
+    document.getElementById('yeni_alis_fiyati').value = '0';
+    document.getElementById('yeni_satis_fiyati').value = '0';
+    document.getElementById('hizliStokModal').style.display = 'flex';
+}
+function closeHizliStokModal() {
+    document.getElementById('hizliStokModal').style.display = 'none';
+}
+function hizliStokKaydet() {
+    let adi = document.getElementById('yeni_urun_adi').value.trim();
+    let birim = document.getElementById('yeni_birim').value.trim();
+    let alis = document.getElementById('yeni_alis_fiyati').value;
+    let satis = document.getElementById('yeni_satis_fiyati').value;
+    if (!adi) {
+        alert('Lütfen ürün adı giriniz.');
+        return;
+    }
+    let formData = new URLSearchParams();
+    formData.append('urun_adi', adi);
+    formData.append('birim', birim);
+    formData.append('alis_fiyati', alis);
+    formData.append('satis_fiyati', satis);
+
+    fetch('/api/hizli_stok_ekle', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            let select = document.getElementById('modal_urun_id');
+            let opt = document.createElement('option');
+            opt.value = data.id;
+            opt.text = data.urun_adi + ' (Stok: 0.0)';
+            opt.selected = true;
+            select.add(opt);
+            closeHizliStokModal();
+        } else {
+            alert('Stok kartı eklenirken hata oluştu.');
+        }
+    });
+}
+
 function openYeniFaturaModal(tur) {
     document.getElementById('modal-title').innerText = 'Yeni Fatura / İrsaliye Düzenle';
     document.getElementById('faturaForm').action = '/faturalar';
@@ -293,7 +474,6 @@ function applyFaturaFilters() {
             if (colFilters[i] !== '') {
                 let cellText = cells[i] ? cells[i].innerText.toLowerCase() : '';
                 if (!cellText.includes(colFilters[i])) {
-                    matchCols.disable = false; // dummy
                     matchCols = false;
                     break;
                 }
@@ -314,12 +494,12 @@ function applyFaturaFilters() {
 function faturaIptalEt() {
     let checkedBoxes = Array.from(document.querySelectorAll('.row-select:checked'));
     if (checkedBoxes.length === 0) {
-        alert('Lütfen iptal etmek (silmek) istediğiniz faturanın solundaki kutucuğu işaretleyiniz.');
+        alert('Lütfen iptal etmek istediğiniz faturanın solundaki kutucuğu işaretleyiniz.');
         return;
     }
     let row = checkedBoxes[0].closest('tr');
     let id = row.getAttribute('data-id');
-    if (confirm('Seçilen FAT-' + id + ' numaralı faturayı İptal Etmek / Silmek istediğinize emin misiniz? (Stok ve cari bakiyeler otomatik geri alınacaktır)')) {
+    if (confirm('Seçilen FAT-' + id + ' numaralı faturayı iptal etmek istediğinize emin misiniz?')) {
         window.location.href = '/fatura_sil/' + id;
     }
 }
@@ -358,10 +538,6 @@ function faturaAltIslem(islem) {
     }
 }
 
-function checkFaturaSelection() {
-    // Aktif
-}
-
 function openFaturaDuzeltModal() {
     let checkedBoxes = Array.from(document.querySelectorAll('.row-select:checked'));
     if (checkedBoxes.length !== 1) {
@@ -373,12 +549,10 @@ function openFaturaDuzeltModal() {
     let cariId = row.getAttribute('data-cari-id');
     let urunId = row.getAttribute('data-urun-id');
     let adet = row.getAttribute('data-adet');
-    let odeme = row.getAttribute('data-odemy') || row.getAttribute('data-odeme');
+    let odeme = row.getAttribute('data-odeme');
     let tur = row.getAttribute('data-tur');
 
     document.getElementById('modal-title').innerText = 'Fatura Düzelt';
-    document.getElementById('faturaForm').action = '/fatura_sil/' + id; // placeholder or fix below
-    // Aslinda openFaturaDuzeltModal /fatura_duzenle/<id> gitmeli:
     document.getElementById('faturaForm').action = '/fatura_duzenle/' + id;
 
     let selTur = document.getElementById('modal_fatura_turu');
@@ -391,7 +565,7 @@ function openFaturaDuzeltModal() {
     document.getElementById('modal_cari_id').value = cariId;
     document.getElementById('modal_urun_id').value = urunId;
     document.getElementById('modal_adet').value = adet;
-    document.getElementById('modal_odeme_tipi').value = row.getAttribute('data-odeme');
+    document.getElementById('modal_odeme_tipi').value = odeme;
 
     document.getElementById('yeniFaturaModal').style.display = 'flex';
 }
