@@ -88,14 +88,14 @@ def tablo_guncelle():
 
     try:
         conn.execute("""
-            CREATE TABLE IF NOT EXISTS banka_hareketleri (
+            CREATE TABLE IF NOT EXISTS receteler (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                banka_id INTEGER,
-                tarih TEXT,
-                islem_turu TEXT,
-                tutar REAL,
-                aciklama TEXT,
-                FOREIGN KEY(banka_id) REFERENCES bankalar(id)
+                urun_id INTEGER,
+                hammadde_id INTEGER,
+                miktar REAL,
+                gider_payi REAL DEFAULT 0.0,
+                FOREIGN KEY(urun_id) REFERENCES stoklar(id),
+                FOREIGN KEY(hammadde_id) REFERENCES stoklar(id)
             )
         """)
     except:
@@ -747,6 +747,46 @@ def bankalar():
     toplam_banka_bakiye = conn.execute("SELECT SUM(bakiye) FROM bankalar").fetchone()[0] or 0.0
     conn.close()
     return render_template('bankalar.html', bankalar_listesi=bankalar_listesi, hareketler_listesi=hareketler_listesi, toplam_banka_bakiye=toplam_banka_bakiye)
+
+# 8. Üretim ve Reçete (Maliyet) Modülü
+@app.route('/uretim', methods=['GET', 'POST'])
+def uretim():
+    conn = get_db()
+    if request.method == 'POST':
+        action = request.form.get('action')
+        if action == 'yeni_recete':
+            urun_id = int(request.form['urun_id'])
+            hammadde_id = int(request.form['hammadde_id'])
+            miktar = float(request.form['miktar'] or 0)
+            gider_payi = float(request.form['gider_payi'] or 0)
+
+            conn.execute("INSERT INTO receteler (urun_id, hammadde_id, miktar, gider_payi) VALUES (?, ?, ?, ?)",
+                         (urun_id, hammadde_id, miktar, gider_payi))
+            conn.commit()
+        return redirect(url_for('uretim'))
+
+    stoklar = conn.execute("SELECT * FROM stoklar ORDER BY urun_adi ASC").fetchall()
+    receteler = conn.execute("""
+        SELECT r.*,
+               u1.urun_adi as urun_adi,
+               u2.urun_adi as hammadde_adi,
+               u2.alis_fiyati as alis_fiyati,
+               u2.birim as birim
+        FROM receteler r
+        JOIN stoklar u1 ON r.urun_id = u1.id
+        JOIN stoklar u2 ON r.hammadde_id = u2.id
+        ORDER BY r.id DESC
+    """).fetchall()
+    conn.close()
+    return render_template('uretim.html', stoklar=stoklar, receteler=receteler)
+
+@app.route('/uretim_sil/<int:recete_id>', methods=['POST'])
+def uretim_sil(recete_id):
+    conn = get_db()
+    conn.execute("DELETE FROM receteler WHERE id = ?", (recete_id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('uretim'))
 
 if __name__ == '__main__':
     app.run(debug=False, port=5000)

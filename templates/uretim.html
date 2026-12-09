@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Üretim ve Maliyet Modülü - ADG ERP{% endblock %}
+{% block content %}
+<div style="margin-bottom: 15px;">
+    <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1A3452;">🛠️ Üretim, Hammadde ve Gider Maliyet Analizi</h2>
+    <p style="font-size: 11px; color: #555;">Un, yağ, ceviz, şeker gibi hammaddelerinizi (Alış Faturaları) ve genel giderlerinizi (Elektrik, Su, İşçilik vb.) birleştirerek net ürün maliyeti ve karlılık hesaplayın.</p>
+</div>
+
+<div style="display: flex; gap: 15px; margin-bottom: 20px;">
+    <div style="flex: 1;" class="win-box">
+        <h3>1. Üretim / Reçete Tanımla</h3>
+        <form method="POST" action="/uretim">
+            <input type="hidden" name="action" value="yeni_recete">
+            <table style="width: 100%; font-size: 11px;" cellpadding="4">
+                <tr>
+                    <td style="width: 120px;">Nihai Ürün:</td>
+                    <td>
+                        <select name="urun_id" style="width: 100%; padding: 3px;" required>
+                            <option value="">-- Ürün Seçin --</option>
+                            {% for s in stoklar %}
+                            <option value="{{ s.id }}">{{ s.urun_adi }} (Satış Fiyatı: {{ s.satis_fiyati|trpara }} TL)</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Kullanılan Hammadde:</td>
+                    <td>
+                        <select name="hammadde_id" style="width: 100%; padding: 3px;" required>
+                            <option value="">-- Hammadde Seçin (Un, Şeker vb.) --</option>
+                            {% for s in stoklar %}
+                            <option value="{{ s.id }}">{{ s.urun_adi }} (Alış: {{ s.alis_fiyati|trpara }} TL / {{ s.birim }})</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Miktar (Birim):</td>
+                    <td><input type="number" step="0.001" name="miktar" placeholder="Örn: 2 (2 kg un)" style="width: 100%; padding: 3px;" required></td>
+                </tr>
+                <tr>
+                    <td>Genel Gider Payı (TL):</td>
+                    <td><input type="number" step="0.01" name="gider_payi" placeholder="Elektrik/İşçilik payı (Opsiyonel)" style="width: 100%; padding: 3px;" value="0"></td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td><button type="submit" class="win-btn" style="background: #3B6EA8; color: white; padding: 5px 15px; cursor: pointer;">Reçeteye Ekle / Maliyet Hesapla</button></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+
+<div class="win-box">
+    <h3>📋 Ürün Reçeteleri ve Maliyet Tablosu</h3>
+    <table class="win-table" style="font-size: 11px; width: 100%; border-collapse: collapse;" border="1">
+        <thead>
+            <tr style="background: #E6E6E6;">
+                <th>ID</th>
+                <th>Üretilen Ürün</th>
+                <th>Hammadde</th>
+                <th>Kullanılan Miktar</th>
+                <th>Hammadde Maliyeti</th>
+                <th>Genel Gider Payı</th>
+                <th>Toplam Maliyet</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in receteler %}
+            <tr>
+                <td>{{ r.id }}</td>
+                <td><b>{{ r.urun_adi }}</b></td>
+                <td>{{ r.hammadde_adi }}</td>
+                <td>{{ r.miktar }}</td>
+                <td>{{ (r.miktar * r.alis_fiyati)|trpara }} TL</td>
+                <td>{{ r.gider_payi|trpara }} TL</td>
+                <td style="color: #900; font-weight: bold;">{{ ((r.miktar * r.alis_fiyati) + r.gider_payi)|trpara }} TL</td>
+                <td>
+                    <form method="POST" action="/uretim_sil/{{ r.id }}" style="display:inline;">
+                        <button type="submit" onclick="return confirm('Silmek istediğinize emin misiniz?');" style="background:#cc0000; color:white; border:none; padding:2px 6px; cursor:pointer;">Sil</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 10px; color: #666;">Henüz ürün reçetesi tanımlanmamış. Yukarıdan hammadde ve ürün eşleştirerek maliyet çıkarabilirsiniz.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
