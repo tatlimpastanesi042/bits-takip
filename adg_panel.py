@@ -768,45 +768,42 @@ def bankalar():
     conn.close()
     return render_template('bankalar.html', bankalar_listesi=bankalar_listesi, hareketler_listesi=hareketler_listesi, toplam_banka_bakiye=toplam_banka_bakiye)
 
-# 8. Üretim ve Reçete (Maliyet) Modülü
-@app.route('/uretim', methods=['GET', 'POST'])
-def uretim():
+# 8. Gelir / Gider Modülü (Bilsoft Tasarımı)
+@app.route('/gelir_gider', methods=['GET', 'POST'])
+def gelir_gider():
     conn = get_db()
     if request.method == 'POST':
         action = request.form.get('action')
-        if action == 'yeni_recete':
-            urun_id = int(request.form['urun_id'])
-            hammadde_id = int(request.form['hammadde_id'])
-            miktar = float(request.form['miktar'] or 0)
-            gider_payi = float(request.form['gider_payi'] or 0)
+        if action == 'yeni_kalem':
+            kalem_adi = request.form.get('kalem_adi', '').strip()
+            if kalem_adi:
+                try:
+                    conn.execute("INSERT INTO gider_kalemleri (kalem_adi) VALUES (?)", (kalem_adi,))
+                    conn.commit()
+                except:
+                    pass
+        elif action == 'yeni_islem':
+            islem_turu = request.form.get('islem_turu')
+            gider_kalemi = request.form.get('gider_kalemi')
+            tutar = float(request.form.get('tutar') or 0)
+            aciklama = request.form.get('aciklama', '')
+            tarih = datetime.now().strftime("%Y-%m-%d %H:%M")
 
-            conn.execute("INSERT INTO receteler (urun_id, hammadde_id, miktar, gider_payi) VALUES (?, ?, ?, ?)",
-                         (urun_id, hammadde_id, miktar, gider_payi))
+            detay = f"[{gider_kalemi}] {aciklama}"
+            conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama) VALUES (?, ?, ?, ?)",
+                         (tarih, islem_turu, tutar, detay))
             conn.commit()
-        return redirect(url_for('uretim'))
+        return redirect(url_for('gelir_gider'))
 
-    stoklar = conn.execute("SELECT * FROM stoklar ORDER BY urun_adi ASC").fetchall()
-    receteler = conn.execute("""
-        SELECT r.*,
-               u1.urun_adi as urun_adi,
-               u2.urun_adi as hammadde_adi,
-               u2.alis_fiyati as alis_fiyati,
-               u2.birim as birim
-        FROM receteler r
-        JOIN stoklar u1 ON r.urun_id = u1.id
-        JOIN stoklar u2 ON r.hammadde_id = u2.id
-        ORDER BY r.id DESC
-    """).fetchall()
-    conn.close()
-    return render_template('uretim.html', stoklar=stoklar, receteler=receteler)
+    gider_kalemleri = conn.execute("SELECT * FROM gider_kalemleri ORDER BY kalem_adi ASC").fetchall()
+    kasa_hareketleri = conn.execute("SELECT * FROM kasa ORDER BY id DESC").fetchall()
 
-@app.route('/uretim_sil/<int:recete_id>', methods=['POST'])
-def uretim_sil(recete_id):
-    conn = get_db()
-    conn.execute("DELETE FROM receteler WHERE id = ?", (recete_id,))
-    conn.commit()
+    toplam_giris = conn.execute("SELECT SUM(tutar) FROM kasa WHERE islem_turu LIKE 'GİRİŞ%'").fetchone()[0] or 0.0
+    toplam_cikis = conn.execute("SELECT SUM(tutar) FROM kasa WHERE islem_turu LIKE 'ÇIKIŞ%'").fetchone()[0] or 0.0
+    net_bakiye = toplam_giris - toplam_cikis
+
     conn.close()
-    return redirect(url_for('uretim'))
+    return render_template('gelir_gider.html', gider_kalemleri=gider_kalemleri, kasa_hareketleri=kasa_hareketleri, toplam_giris=toplam_giris, toplam_cikis=toplam_cikis, net_bakiye=net_bakiye)
 
 if __name__ == '__main__':
     app.run(debug=False, port=5000)
