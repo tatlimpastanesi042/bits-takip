@@ -88,16 +88,22 @@ def tablo_guncelle():
 
     try:
         conn.execute("""
-            CREATE TABLE IF NOT EXISTS receteler (
+            CREATE TABLE IF NOT EXISTS gider_kalemleri (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                urun_id INTEGER,
-                hammadde_id INTEGER,
-                miktar REAL,
-                gider_payi REAL DEFAULT 0.0,
-                FOREIGN KEY(urun_id) REFERENCES stoklar(id),
-                FOREIGN KEY(hammadde_id) REFERENCES stoklar(id)
+                kalem_adi TEXT NOT NULL UNIQUE
             )
         """)
+        # Varsayılan masraf kalemlerini ekle
+        varsayilanlar = [
+            'İşçilik Gideri', 'Araç Bakım / Akaryakıt', 'Elektrik Gideri',
+            'Su Gideri', 'Doğalgaz Gideri', 'Kira Gideri',
+            'Hammadde Alımı (Un/Yağ/Ceviz vb.)', 'Diğer Genel Giderler'
+        ]
+        for v in varsayilanlar:
+            try:
+                conn.execute("INSERT INTO gider_kalemleri (kalem_adi) VALUES (?)", (v,))
+            except:
+                pass
     except:
         pass
 
@@ -655,38 +661,52 @@ def fatura_sil(fatura_id):
 def kasa():
     conn = get_db()
     if request.method == 'POST':
+        action = request.form.get('action')
+        if action == 'yeni_kalem':
+            yeni_kalem = request.form.get('kalem_adi', '').strip()
+            if yeni_kalem:
+                try:
+                    conn.execute("INSERT INTO gider_kalemleri (kalem_adi) VALUES (?)", (yeni_kalem,))
+                    conn.commit()
+                except:
+                    pass
+            return redirect(url_for('kasa'))
+
         islem_turu = request.form['islem_turu']
         cari_id = request.form.get('cari_id')
         odeme_tipi = request.form['odeme_tipi']
+        gider_kalemi = request.form.get('gider_kalemi', '')
         tutar = float(request.form['tutar'])
         aciklama = request.form['aciklama']
         tarih = datetime.now().strftime("%Y-%m-%d %H:%M")
 
         c_id_val = None
-        aciklama_detay = f"[{odeme_tipi}] {aciklama}"
+        if islem_turu == 'ÇIKIŞ (Gider / Ödeme)' and gider_kalemi:
+            aciklama_detay = f"[{odeme_tipi}] ({gider_kalemi}) {aciklama}"
+            islem_turu_db = 'ÇIKIŞ (Ödeme)'
+        else:
+            aciklama_detay = f"[{odeme_tipi}] {aciklama}"
+            islem_turu_db = islem_turu
+
         if islem_turu == 'GİRİŞ (Tahsilat)' and cari_id and cari_id != "":
             c_id_val = int(cari_id)
             conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (tutar, c_id_val))
             restoran = conn.execute("SELECT restoran_adi FROM cariler WHERE id = ?", (c_id_val,)).fetchone()
             aciklama_detay = f"Tahsilat ({odeme_tipi}): {restoran['restoran_adi']} - {aciklama} (Cari ID: {c_id_val})"
-        elif islem_turu == 'ÇIKIŞ (Ödeme)' and cari_id and cari_id != "":
-            c_id_val = int(cari_id)
-            conn.execute("UPDATE cariler SET bakiye = bakiye + ? WHERE id = ?", (tutar, c_id_val))
-            restoran = conn.execute("SELECT restoran_adi FROM cariler WHERE id = ?", (c_id_val,)).fetchone()
-            aciklama_detay = f"Ödeme ({odeme_tipi}): {restoran['restoran_adi']} - {aciklama} (Cari ID: {c_id_val})"
 
         conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama, cari_id) VALUES (?, ?, ?, ?, ?)",
-                     (tarih, islem_turu, tutar, aciklama_detay, c_id_val))
+                     (tarih, islem_turu_db, tutar, aciklama_detay, c_id_val))
         conn.commit()
         return redirect(url_for('kasa'))
 
     cariler = conn.execute("SELECT * FROM cariler").fetchall()
+    gider_kalemleri = conn.execute("SELECT * FROM gider_kalemleri ORDER BY kalem_adi ASC").fetchall()
     kasa_listesi = conn.execute("SELECT * FROM kasa ORDER BY id DESC").fetchall()
     toplam_giren = conn.execute("SELECT SUM(tutar) FROM kasa WHERE islem_turu = 'GİRİŞ (Tahsilat)'").fetchone()[0] or 0.0
     toplam_cikan = conn.execute("SELECT SUM(tutar) FROM kasa WHERE islem_turu = 'ÇIKIŞ (Ödeme)'").fetchone()[0] or 0.0
     net_kasa = toplam_giren - toplam_cikan
     conn.close()
-    return render_template('kasa.html', cariler=cariler, kasa=kasa_listesi, net_kasa=net_kasa)
+    return render_template('kasa.html', cariler=cariler, gider_kalemleri=gider_kalemleri, kasa=kasa_listesi, net_kasa=net_kasa)
 
 # 6. Raporlar Modülü
 @app.route('/raporlar')

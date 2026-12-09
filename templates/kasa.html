@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Kasa & Gelir-Gider - ADG ERP{% endblock %}
 {% block content %}
+<div class="win-box" style="margin-bottom: 15px;">
+    <h3>Yeni Masraf / Gider Kalemi Ekle</h3>
+    <form method="POST" style="display: flex; gap: 10px; align-items: center;">
+        <input type="hidden" name="action" value="yeni_kalem">
+        <input type="text" name="kalem_adi" class="form-control" required placeholder="Örn: Nakliye Gideri, Ambalaj Gideri vb." style="flex: 1;">
+        <button type="submit" class="win-btn" style="background: #0078D7; color: white;">Masraf Kalemi Ekle</button>
+    </form>
+</div>
+
 <div class="win-box">
     <h3>Kasa ve Gelir / Gider Yönetimi (Net Kasa: <span style="color: #28A745;">{{ "%.2f"|format(net_kasa) }} TL</span>)</h3>
     <form method="POST">
@@ -15,14 +24,9 @@
         <div class="form-group" id="gider_kategori_div" style="display: none;">
             <label>Gider / Masraf Kalemi:</label>
             <select name="gider_kalemi" class="form-control">
-                <option value="İşçilik Gideri">👷 İşçilik Gideri</option>
-                <option value="Araç Bakım / Akaryakıt">🚗 Araç Bakım & Akaryakıt</option>
-                <option value="Elektrik Gideri">⚡ Elektrik Gideri</option>
-                <option value="Su Gideri">💧 Su Gideri</option>
-                <option value="Doğalgaz Gideri">🔥 Doğalgaz Gideri</option>
-                <option value="Kira Gideri">🏢 Kira Gideri</option>
-                <option value="Hammadde Alımı (Un/Yağ/Ceviz vb.)">🌾 Hammadde Alımı (Un/Yağ/Ceviz vb.)</option>
-                <option value="Diğer Genel Giderler">📌 Diğer Genel Giderler</option>
+                {% for g in gider_kalemleri %}
+                <option value="{{ g.kalem_adi }}">{{ g.kalem_adi }}</option>
+                {% endfor %}
             </select>
         </div>
 
@@ -52,7 +56,7 @@
 
         <div class="form-group">
             <label>Açıklama / Not:</label>
-            <input type="text" name="aciklama" class="form-control" required placeholder="Örn: Kasım ayı elektrik faturası ödemesi">
+            <input type="text" name="aciklama" class="form-control" required placeholder="Örn: Fatura detay açıklaması">
         </div>
 
         <button type="submit" class="win-btn">İşlemi Kasaya Kaydet</button>
