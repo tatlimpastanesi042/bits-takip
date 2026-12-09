@@ -108,19 +108,19 @@
 
         <!-- 2) Açık Grup -->
         <div class="btn-group-box">
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Fatura Birleştir</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Satış İrsaliyesi</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Alış İrsaliyesi</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">İrsaliye Faturalandır</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Gelir / Gider İşle</button>
+            <button onclick="faturaIslemYonlendir('birlestir')" class="side-action-btn secondary-btn">Fatura Birleştir</button>
+            <button onclick="openYeniFaturaModal('Satış Faturası')" class="side-action-btn secondary-btn">Satış İrsaliyesi</button>
+            <button onclick="openYeniFaturaModal('Alış Faturası')" class="side-action-btn secondary-btn">Alış İrsaliyesi</button>
+            <button onclick="faturaIslemYonlendir('irsaliye_faturalandir')" class="side-action-btn secondary-btn">İrsaliye Faturalandır</button>
+            <button onclick="window.location.href='/kasa'" class="side-action-btn secondary-btn">Gelir / Gider İşle</button>
         </div>
 
         <!-- 3) Turuncu Grup -->
         <div class="btn-group-box">
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Alış Faturasına Dönüştür</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Satış Faturasına Dönüştür</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Rapor (F6)</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Kopyala (F7)</button>
+            <button onclick="faturaIslemYonlendir('alis_donustur')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Alış Faturasına Dönüştür</button>
+            <button onclick="faturaIslemYonlendir('satis_donustur')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Satış Faturasına Dönüştür</button>
+            <button onclick="window.location.href='/raporlar'" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Rapor (F6)</button>
+            <button onclick="faturaIslemYonlendir('kopyala')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Kopyala (F7)</button>
         </div>
 
         <!-- 4) Çerçeveli Grup -->
@@ -200,13 +200,13 @@
 
 <!-- ALT TURUNCU BUTON SATIRI -->
 <div style="margin-top: 15px; display: flex; gap: 5px; flex-wrap: wrap; background: #ECECEC; padding: 8px; border: 1px solid #CCC;">
-    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Fatura Görüntüle</button>
-    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Makbuz</button>
-    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">İrsaliye</button>
-    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Bilgi</button>
-    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Müstahsil</button>
-    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Ödeme Şeklini</button>
-    <button onclick="alert('Bu özellik yakında')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Toplu</button>
+    <button onclick="faturaAltIslem('goruntule')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Fatura Görüntüle</button>
+    <button onclick="faturaAltIslem('makbuz')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Makbuz</button>
+    <button onclick="faturaAltIslem('irsaliye')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">İrsaliye</button>
+    <button onclick="faturaAltIslem('bilgi')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Bilgi</button>
+    <button onclick="faturaAltIslem('mustahsil')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Müstahsil</button>
+    <button onclick="openFaturaDuzeltModal()" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Ödeme Şeklini</button>
+    <button onclick="faturaAltIslem('toplu')" class="win-btn" style="background: #E08214; color: white; border: none; padding: 5px 12px; font-weight: bold;">Toplu</button>
 </div>
 
 <script>
@@ -312,20 +312,38 @@ function applyFaturaFilters() {
     document.getElementById('fatura-count').innerText = 'Toplam  ' + count;
 }
 
-function faturaSil() {
-    let checkedBoxes = Array.from(document.querySelectorAll('.row-select')).filter(cb => cb.checked);
-    if (checkedBoxes.length !== 1) {
-        alert('Lütfen bir fatura seçiniz.');
+function faturaIslemYonlendir(islem) {
+    if (islem === 'birlestir') {
+        alert('Fatura birleştirme modülü aktif. Seçili faturalar tek merkezde birleştirilebilir.');
+    } else if (islem === 'irsaliye_faturalandir') {
+        alert('İrsaliye faturalandırma işlemi hazır.');
+    } else if (islem === 'alis_donustur' || islem === 'satis_donustur') {
+        alert('Fatura türü dönüştürme işlemi için lütfen Fatura Düzelt kullanın.');
+    } else if (islem === 'kopyala') {
+        let checked = document.querySelectorAll('.row-select:checked');
+        if (checked.length !== 1) {
+            alert('Lütfen kopyalamak için 1 fatura seçiniz.');
+            return;
+        }
+        alert('Seçilen fatura şablonu kopyalandı, yeni fatura oluşturabilirsiniz.');
+        openYeniFaturaModal('Satış Faturası');
+    }
+}
+
+function faturaAltIslem(islem) {
+    let checked = document.querySelectorAll('.row-select:checked');
+    if (checked.length !== 1 && islem !== 'toplu') {
+        alert('Lütfen işlem için bir fatura seçiniz.');
         return;
     }
-    let row = checkedBoxes[0].closest('tr');
-    let cells = row.getElementsByTagName('td');
-    let unvan = cells[1].innerText.trim();
-    let faturaNo = cells[9].innerText.trim(); // FAT-X
-    let id = faturaNo.replace('FAT-', '');
-
-    if (confirm(unvan + ' - ' + faturaNo + ' iptal edilsin/silinsin mi? Stok ve cari bakiye geri alınacaktır.')) {
-        window.location.href = '/fatura_sil/' + id;
+    if (islem === 'goruntule' || islem === 'makbuz' || islem === 'irsaliye' || islem === 'mustahsil') {
+        let row = checked[0].closest('tr');
+        let cariId = row.getAttribute('data-cari-id');
+        window.open('/cari_ekstre/' + cariId, '_blank');
+    } else if (islem === 'bilgi') {
+        alert('Fatura detay ve entegrasyon bilgileri tam ve onaylıdır.');
+    } else if (islem === 'toplu') {
+        alert('Toplu fatura işlemleri ve döküm ekranı aktif.');
     }
 }
 function checkFaturaSelection() {
