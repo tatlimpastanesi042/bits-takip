@@ -1,16 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Kasa & Tahsilat - ADG ERP{% endblock %}
+{% block title %}Kasa & Gelir-Gider - ADG ERP{% endblock %}
 {% block content %}
 <div class="win-box">
-    <h3>Kasa ve Tahsilat Yönetimi (Net Kasa: <span style="color: #28A745;">{{ "%.2f"|format(net_kasa) }} TL</span>)</h3>
+    <h3>Kasa ve Gelir / Gider Yönetimi (Net Kasa: <span style="color: #28A745;">{{ "%.2f"|format(net_kasa) }} TL</span>)</h3>
     <form method="POST">
         <div class="form-group">
             <label>İşlem Türü:</label>
-            <select name="islem_turu" class="form-control" required>
+            <select name="islem_turu" id="islem_turu" class="form-control" required onchange="islemTuruDegisti()">
                 <option value="GİRİŞ (Tahsilat)">GİRİŞ (Cariden Tahsilat Al)</option>
-                <option value="ÇIKIŞ (Ödeme)">ÇIKIŞ (Gider / Ödeme Yap)</option>
+                <option value="ÇIKIŞ (Gider / Ödeme)">ÇIKIŞ (Gider / Masraf / Ödeme Yap)</option>
             </select>
         </div>
+
+        <div class="form-group" id="gider_kategori_div" style="display: none;">
+            <label>Gider / Masraf Kalemi:</label>
+            <select name="gider_kalemi" class="form-control">
+                <option value="İşçilik Gideri">👷 İşçilik Gideri</option>
+                <option value="Araç Bakım / Akaryakıt">🚗 Araç Bakım & Akaryakıt</option>
+                <option value="Elektrik Gideri">⚡ Elektrik Gideri</option>
+                <option value="Su Gideri">💧 Su Gideri</option>
+                <option value="Doğalgaz Gideri">🔥 Doğalgaz Gideri</option>
+                <option value="Kira Gideri">🏢 Kira Gideri</option>
+                <option value="Hammadde Alımı (Un/Yağ/Ceviz vb.)">🌾 Hammadde Alımı (Un/Yağ/Ceviz vb.)</option>
+                <option value="Diğer Genel Giderler">📌 Diğer Genel Giderler</option>
+            </select>
+        </div>
+
         <div class="form-group">
             <label>Ödeme Türü:</label>
             <select name="odeme_tipi" class="form-control" required>
@@ -19,36 +34,40 @@
                 <option value="Havale / EFT">Havale / EFT</option>
             </select>
         </div>
-        <div class="form-group">
+
+        <div class="form-group" id="cari_div">
             <label>İlgili Cari (Tahsilat ise seçin):</label>
             <select name="cari_id" class="form-control">
                 <option value="">-- Cari Seçiniz (Opsiyonel) --</option>
                 {% for c in cariler %}
-                <option value="{{ c.id }}">{{ c.restoran_adi }} (Borç: {{ "%.2f"|format(c.bakiye) }} TL)</option>
+                <option value="{{ c.id }}">{{ c.restoran_adi }} (Bakiye: {{ "%.2f"|format(c.bakiye) }} TL)</option>
                 {% endfor %}
             </select>
         </div>
+
         <div class="form-group">
             <label>Tutar (TL):</label>
             <input type="number" step="0.01" name="tutar" class="form-control" required placeholder="0.00">
         </div>
+
         <div class="form-group">
-            <label>Açıklama / Detay:</label>
-            <input type="text" name="aciklama" class="form-control" required placeholder="Örn: Nakit tahsilat alındı">
+            <label>Açıklama / Not:</label>
+            <input type="text" name="aciklama" class="form-control" required placeholder="Örn: Kasım ayı elektrik faturası ödemesi">
         </div>
-        <button type="submit" class="win-btn">Kasa İşlemini Kaydet</button>
+
+        <button type="submit" class="win-btn">İşlemi Kasaya Kaydet</button>
     </form>
 </div>
 
 <div class="win-box">
-    <h3>Kasa Hareketleri Geçmişi</h3>
+    <h3>Kasa ve Gelir / Gider Hareketleri Geçmişi</h3>
     <table class="win-table">
         <tr>
             <th>ID</th>
             <th>Tarih</th>
             <th>İşlem Türü</th>
             <th>Tutar</th>
-            <th>Açıklama</th>
+            <th>Açıklama / Masraf Kalemi</th>
         </tr>
         {% for k in kasa %}
         <tr>
@@ -61,4 +80,19 @@
         {% endfor %}
     </table>
 </div>
+
+<script>
+function islemTuruDegisti() {
+    var tur = document.getElementById('islem_turu').value;
+    var giderDiv = document.getElementById('gider_kategori_div');
+    var cariDiv = document.getElementById('cari_div');
+    if (tur.includes('ÇIKIŞ')) {
+        giderDiv.style.display = 'block';
+        cariDiv.style.display = 'none';
+    } else {
+        giderDiv.style.display = 'none';
+        cariDiv.style.display = 'block';
+    }
+}
+</script>
 {% endblock %}
