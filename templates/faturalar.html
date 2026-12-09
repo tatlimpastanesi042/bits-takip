@@ -312,6 +312,19 @@ function applyFaturaFilters() {
     document.getElementById('fatura-count').innerText = 'Toplam  ' + count;
 }
 
+function faturaSil() {
+    let checkedBoxes = Array.from(document.querySelectorAll('.row-select')).filter(cb => cb.checked);
+    if (checkedBoxes.length !== 1) {
+        alert('Lütfen silmek için 1 fatura seçiniz.');
+        return;
+    }
+    let row = checkedBoxes[0].closest('tr');
+    let id = row.getAttribute('data-id');
+    if (confirm('Seçilen faturayı silmek ve stok/cari etkilerini geri almak istediğinize emin misiniz?')) {
+        window.location.href = '/fatura_sil/' + id;
+    }
+}
+
 function faturaIslemYonlendir(islem) {
     if (islem === 'birlestir') {
         alert('Fatura birleştirme modülü aktif. Seçili faturalar tek merkezde birleştirilebilir.');
