@@ -126,7 +126,7 @@
         <!-- 4) Çerçeveli Grup -->
         <div class="btn-group-box">
             <button id="btn-fatura-duzelt" onclick="openFaturaDuzeltModal()" class="side-action-btn" style="border: 1px solid #777; background: #EEE; color: #888; cursor: not-allowed;" disabled>Fatura Düzelt</button>
-            <button onclick="faturaSil()" class="side-action-btn" style="border: 1px solid #777; background: #FFF;">Fatura Sil</button>
+            <button id="btn-fatura-sil" onclick="faturaSil()" class="side-action-btn" style="border: 1px solid #777; background: #EEE; color: #888; cursor: not-allowed;" disabled>Fatura Sil</button>
         </div>
 
     </div>
@@ -362,16 +362,27 @@ function faturaAltIslem(islem) {
 function checkFaturaSelection() {
     let checkedBoxes = Array.from(document.querySelectorAll('.row-select')).filter(cb => cb.checked);
     let btnDuzelt = document.getElementById('btn-fatura-duzelt');
+    let btnSil = document.getElementById('btn-fatura-sil');
     if (checkedBoxes.length === 1) {
         btnDuzelt.disabled = false;
         btnDuzelt.style.background = '#0078D7';
         btnDuzelt.style.color = '#FFF';
         btnDuzelt.style.cursor = 'pointer';
+
+        btnSil.disabled = false;
+        btnSil.style.background = '#DC3545';
+        btnSil.style.color = '#FFF';
+        btnSil.style.cursor = 'pointer';
     } else {
         btnDuzelt.disabled = true;
         btnDuzelt.style.background = '#EEE';
         btnDuzelt.style.color = '#888';
         btnDuzelt.style.cursor = 'not-allowed';
+
+        btnSil.disabled = true;
+        btnSil.style.background = '#EEE';
+        btnSil.style.color = '#888';
+        btnSil.style.cursor = 'not-allowed';
     }
 }
 
