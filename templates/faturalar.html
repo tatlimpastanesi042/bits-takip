@@ -122,10 +122,10 @@
             <button onclick="faturaIslemYonlendir('kopyala')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Kopyala (F7)</button>
         </div>
 
-        <!-- 4) Çerçeveli Grup (Fatura Sil - Doğrudan Bağlantı) -->
+        <!-- 4) Çerçeveli Grup (Fatura İptal) -->
         <div class="btn-group-box">
             <button id="btn-fatura-duzelt" onclick="openFaturaDuzeltModal()" class="side-action-btn" style="border: 1px solid #777; background: #0078D7; color: #FFF; cursor: pointer;">Fatura Düzelt</button>
-            <a id="btn-fatura-sil-link" href="#" onclick="executeFaturaSil(event)" class="side-action-btn" style="border: 1px solid #777; background: #DC3545; color: #FFF; text-decoration: none; text-align: center; display: block; padding: 5px; font-weight: bold;">Fatura Sil</a>
+            <button type="button" id="btn-fatura-iptal" onclick="faturaIptalEt()" class="side-action-btn" style="border: 1px solid #777; background: #DC3545; color: #FFF; text-align: center; cursor: pointer; font-weight: bold;">Fatura İptal</button>
         </div>
 
     </div>
@@ -311,16 +311,15 @@ function applyFaturaFilters() {
     document.getElementById('fatura-count').innerText = 'Toplam  ' + count;
 }
 
-function executeFaturaSil(event) {
-    event.preventDefault();
+function faturaIptalEt() {
     let checkedBoxes = Array.from(document.querySelectorAll('.row-select:checked'));
     if (checkedBoxes.length === 0) {
-        alert('Lütfen silmek istediğiniz faturanın solundaki kutucuğu (checkbox) işaretleyiniz.');
+        alert('Lütfen iptal etmek (silmek) istediğiniz faturanın solundaki kutucuğu işaretleyiniz.');
         return;
     }
     let row = checkedBoxes[0].closest('tr');
     let id = row.getAttribute('data-id');
-    if (confirm('Seçilen FAT-' + id + ' numaralı faturayı silmek istediğinize emin misiniz?')) {
+    if (confirm('Seçilen FAT-' + id + ' numaralı faturayı İptal Etmek / Silmek istediğinize emin misiniz? (Stok ve cari bakiyeler otomatik geri alınacaktır)')) {
         window.location.href = '/fatura_sil/' + id;
     }
 }
