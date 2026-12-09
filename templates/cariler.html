@@ -143,15 +143,15 @@
             <button onclick="cariBaglantiIslem('satis')" class="side-action-btn primary-btn">Satış</button>
             <button onclick="cariBaglantiIslem('alis')" class="side-action-btn primary-btn">Alış (F9)</button>
 
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Cariye Ödeme Yap</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Cariyi Alacaklandır</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Cariyi Borçlandır (F6)</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn secondary-btn">Cariye Taksitli Satış</button>
+            <button onclick="cariBaglantiIslem('odeme')" class="side-action-btn secondary-btn">Cariye Ödeme Yap</button>
+            <button onclick="cariBaglantiIslem('alacaklandir')" class="side-action-btn secondary-btn">Cariyi Alacaklandır</button>
+            <button onclick="cariBaglantiIslem('borclandir')" class="side-action-btn secondary-btn">Cariyi Borçlandır (F6)</button>
+            <button onclick="cariBaglantiIslem('taksitli_satis')" class="side-action-btn secondary-btn">Cariye Taksitli Satış</button>
 
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Tahsilat Makbuzu Bas</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Ödeme Makbuzu Bas</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Düzenle</button>
-            <button onclick="alert('Bu özellik yakında')" class="side-action-btn accent-btn">Sil</button>
+            <button onclick="cariBaglantiIslem('tahsilat_makbuz')" class="side-action-btn accent-btn">Tahsilat Makbuzu Bas</button>
+            <button onclick="cariBaglantiIslem('odeme_makbuz')" class="side-action-btn accent-btn">Ödeme Makbuzu Bas</button>
+            <button onclick="openDuzenleModal()" class="side-action-btn accent-btn">Düzenle</button>
+            <button onclick="cariSil()" class="side-action-btn accent-btn">Sil</button>
         </div>
 
     </div>
@@ -437,6 +437,21 @@ function cariBaglantiIslem(islemTuru) {
     }
     if (islemTuru === 'tahsilat') {
         window.location.href = '/kasa?cari_id=' + selectedCariId;
+    } else if (islemTuru === 'odeme') {
+        window.location.href = '/kasa?cari_id=' + selectedCariId + '&islem=odeme';
+    } else if (islemTuru === 'alacaklandir') {
+        let tutar = prompt('Cariyi alacaklandırmak (bakiye azaltmak) için tutar girin:', '0');
+        if (tutar && !isNaN(tutar)) {
+            window.location.href = '/kasa?cari_id=' + selectedCariId + '&tutar=' + tutar + '&islem=alacak';
+        }
+    } else if (islemTuru === 'borclandir') {
+        window.location.href = '/faturalar?cari_id=' + selectedCariId + '&tur=satis';
+    } else if (islemTuru === 'taksitli_satis') {
+        window.location.href = '/faturalar?cari_id=' + selectedCariId + '&tur=satis';
+    } else if (islemTuru === 'tahsilat_makbuz') {
+        window.open('/cari_ekstre/' + selectedCariId, '_blank');
+    } else if (islemTuru === 'odeme_makbuz') {
+        window.open('/cari_ekstre/' + selectedCariId, '_blank');
     } else if (islemTuru === 'satis') {
         window.location.href = '/faturalar?cari_id=' + selectedCariId + '&tur=satis';
     } else if (islemTuru === 'alis') {

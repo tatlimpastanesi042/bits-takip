@@ -60,6 +60,10 @@ def tablo_guncelle():
         conn.execute("ALTER TABLE satislar ADD COLUMN carpan REAL DEFAULT 1.0")
     except:
         pass
+    try:
+        conn.execute("ALTER TABLE satislar ADD COLUMN banka_id INTEGER")
+    except:
+        pass
 
     try:
         conn.execute("""
@@ -312,7 +316,21 @@ def stoklar():
     conn.close()
     return render_template('stoklar.html', stoklar=stoklar_listesi)
 
-@app.route('/stok_hareket/<int:stok_id>', methods=['POST'])
+@app.route('/stok_sil/<int:stok_id>', methods=['POST'])
+def stok_sil(stok_id):
+    conn = get_db()
+    # Satış veya alış faturasında kullanılmış mı kontrol et
+    satis_sayisi = conn.execute("SELECT COUNT(*) FROM satislar WHERE urun_id = ?", (stok_id,)).fetchone()[0]
+    if satis_sayisi > 0:
+        conn.close()
+        flash("Bu stok kartının fatura hareketleri var, silinemez!")
+        return redirect(url_for('stoklar'))
+
+    conn.execute("DELETE FROM stoklar WHERE id = ?", (stok_id,))
+    conn.commit()
+    conn.close()
+    flash("Stok kartı başarıyla silindi.")
+    return redirect(url_for('stoklar'))
 def stok_hareket(stok_id):
     conn = get_db()
     try:
@@ -339,6 +357,69 @@ def stok_hareket(stok_id):
     flash("Stok miktarı güncellendi.")
     return redirect(url_for('stoklar'))
 
+@app.route('/stok_duzenle/<int:stok_id>', methods=['POST'])
+def stok_duzenle(stok_id):
+    conn = get_db()
+    stok = conn.execute("SELECT * FROM stoklar WHERE id = ?", (stok_id,)).fetchone()
+    if not stok:
+        conn.close()
+        flash("Stok kartı bulunamadı.")
+        return redirect(url_for('stoklar'))
+
+    urun_adi = request.form.get('urun_adi', '').strip()
+    if not urun_adi:
+        conn.close()
+        flash("Ürün adı boş olamaz.")
+        return redirect(url_for('stoklar'))
+
+    # Aynı isimde başka kart var mı (kendisi hariç, büyük/küçük harf duyarsız)
+    mevcut = conn.execute("SELECT COUNT(*) FROM stoklar WHERE LOWER(urun_adi) = LOWER(?) AND id != ?", (urun_adi, stok_id)).fetchone()[0]
+    if mevcut > 0:
+        conn.close()
+        flash("Bu isimde başka bir stok kartı zaten var.")
+        return redirect(url_for('stoklar'))
+
+    birim = request.form.get('birim', '')
+
+    try:
+        alis_fiyati = float(request.form.get('alis_fiyati', 0) or 0)
+        satis_fiyati = float(request.form.get('satis_fiyati', 0) or 0)
+    except ValueError:
+        conn.close()
+        flash("Fiyatlar geçerli bir sayı olmalıdır.")
+        return redirect(url_for('stoklar'))
+
+    if alis_fiyati < 0 or satis_fiyati < 0:
+        conn.close()
+        flash("Fiyatlar negatif olamaz.")
+        return redirect(url_for('stoklar'))
+
+    koli_ici_str = request.form.get('koli_ici', '').strip()
+    if koli_ici_str == '':
+        koli_ici = 1.0
+    else:
+        try:
+            koli_ici = float(koli_ici_str)
+        except ValueError:
+            conn.close()
+            flash("Çuval / Koli içi miktar geçersiz.")
+            return redirect(url_for('stoklar'))
+
+    if koli_ici <= 0:
+        conn.close()
+        flash("Çuval / Koli içi miktar 0'dan büyük olmalıdır.")
+        return redirect(url_for('stoklar'))
+
+    conn.execute("""
+        UPDATE stoklar
+        SET urun_adi = ?, birim = ?, alis_fiyati = ?, satis_fiyati = ?, koli_ici = ?
+        WHERE id = ?
+    """, (urun_adi, birim, alis_fiyati, satis_fiyati, koli_ici, stok_id))
+    conn.commit()
+    conn.close()
+    flash("Stok kartı güncellendi.")
+    return redirect(url_for('stoklar'))
+
 # 4. Fatura Yönetimi
 @app.route('/faturalar', methods=['GET', 'POST'])
 def faturalar():
@@ -349,6 +430,8 @@ def faturalar():
         adet = float(request.form['adet'])
         odeme_tipi = request.form['odeme_tipi']
         fatura_turu = request.form['fatura_turu']
+        banka_id_val = request.form.get('banka_id')
+        banka_id = int(banka_id_val) if banka_id_val and banka_id_val != '' else None
         tarih = datetime.now().strftime("%Y-%m-%d %H:%M")
 
         urun = conn.execute("SELECT * FROM stoklar WHERE id = ?", (urun_id,)).fetchone()
@@ -356,45 +439,58 @@ def faturalar():
             conn.close()
             return "Ürün bulunamadı", 400
 
+        koli_ici = urun['koli_ici'] if urun['koli_ici'] and urun['koli_ici'] > 0 else 1.0
+        gercek_miktar = adet * koli_ici
+
         if fatura_turu == 'Satış Faturası':
             tutar = adet * urun['satis_fiyati']
-            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari - ? WHERE id = ?", (adet, urun_id))
+            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari - ? WHERE id = ?", (gercek_miktar, urun_id))
 
-            # Önce satislar tablosuna insert yapıp fatura id'sini almamız gerekiyor ki kasa kaydına fatura_id yazabilelim
-            conn.execute("INSERT INTO satislar (cari_id, urun_id, tarih, adet, toplam_tutar, odeme_tipi, fatura_turu, bakiye_etkiledi) VALUES (?, ?, ?, ?, ?, ?, ?, 0)",
-                         (cari_id, urun_id, tarih, adet, tutar, odeme_tipi, fatura_turu))
+            conn.execute("INSERT INTO satislar (cari_id, urun_id, tarih, adet, toplam_tutar, odeme_tipi, fatura_turu, bakiye_etkiledi, banka_id) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)",
+                         (cari_id, urun_id, tarih, adet, tutar, odeme_tipi, fatura_turu, banka_id))
             yeni_fatura_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
 
             if odeme_tipi == 'Açık Hesap':
                 conn.execute("UPDATE cariler SET bakiye = bakiye + ? WHERE id = ?", (tutar, cari_id))
+            elif odeme_tipi in ['Kredi Kartı', 'Havale / EFT'] and banka_id:
+                conn.execute("UPDATE bankalar SET bakiye = bakiye + ? WHERE id = ?", (tutar, banka_id))
+                conn.execute("INSERT INTO banka_hareketleri (banka_id, tarih, islem_turu, tutar, aciklama) VALUES (?, ?, ?, ?, ?)",
+                             (banka_id, tarih, 'GİRİŞ (Para Yatırma)', tutar, f"Satış Faturası ({odeme_tipi}) - Fatura ID: {yeni_fatura_id}"))
             else:
                 conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama, cari_id, fatura_id) VALUES (?, ?, ?, ?, ?, ?)",
                              (tarih, 'GİRİŞ (Tahsilat)', tutar, f"Satış ({odeme_tipi}) - Cari ID: {cari_id}", cari_id, yeni_fatura_id))
         else:
             tutar = adet * urun['alis_fiyati']
-            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari + ? WHERE id = ?", (adet, urun_id))
+            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari + ? WHERE id = ?", (gercek_miktar, urun_id))
             bakiye_etkiledi = 0
             if odeme_tipi == 'Açık Hesap':
                 conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (tutar, cari_id))
                 bakiye_etkiledi = 1
 
-            conn.execute("INSERT INTO satislar (cari_id, urun_id, tarih, adet, toplam_tutar, odeme_tipi, fatura_turu, bakiye_etkiledi) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                         (cari_id, urun_id, tarih, adet, tutar, odeme_tipi, fatura_turu, bakiye_etkiledi))
+            conn.execute("INSERT INTO satislar (cari_id, urun_id, tarih, adet, toplam_tutar, odeme_tipi, fatura_turu, bakiye_etkiledi, banka_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                         (cari_id, urun_id, tarih, adet, tutar, odeme_tipi, fatura_turu, bakiye_etkiledi, banka_id))
+            yeni_fatura_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
+
+            if odeme_tipi in ['Kredi Kartı', 'Havale / EFT'] and banka_id:
+                conn.execute("UPDATE bankalar SET bakiye = bakiye - ? WHERE id = ?", (tutar, banka_id))
+                conn.execute("INSERT INTO banka_hareketleri (banka_id, tarih, islem_turu, tutar, aciklama) VALUES (?, ?, ?, ?, ?)",
+                             (banka_id, tarih, 'ÇIKIŞ (Para Çekme)', tutar, f"Alış Faturası ({odeme_tipi}) - Fatura ID: {yeni_fatura_id}"))
 
         conn.commit()
         return redirect(url_for('faturalar'))
 
     cariler = conn.execute("SELECT * FROM cariler").fetchall()
     stoklar = conn.execute("SELECT * FROM stoklar").fetchall()
+    bankalar = conn.execute("SELECT * FROM bankalar").fetchall()
     faturalar_listesi = conn.execute("""
-        SELECT satislar.id, cariler.restoran_adi, stoklar.urun_adi, satislar.tarih, satislar.adet, satislar.toplam_tutar, satislar.odeme_tipi, satislar.fatura_turu, satislar.cari_id, satislar.urun_id
+        SELECT satislar.id, cariler.restoran_adi, stoklar.urun_adi, satislar.tarih, satislar.adet, satislar.toplam_tutar, satislar.odeme_tipi, satislar.fatura_turu, satislar.cari_id, satislar.urun_id, satislar.banka_id
         FROM satislar
         JOIN cariler ON satislar.cari_id = cariler.id
         JOIN stoklar ON satislar.urun_id = stoklar.id
         ORDER BY satislar.id DESC
     """).fetchall()
     conn.close()
-    return render_template('faturalar.html', cariler=cariler, stoklar=stoklar, faturalar=faturalar_listesi)
+    return render_template('faturalar.html', cariler=cariler, stoklar=stoklar, bankalar=bankalar, faturalar=faturalar_listesi)
 
 # Fatura Düzelt (Düzenleme)
 @app.route('/fatura_duzenle/<int:fatura_id>', methods=['POST'])
@@ -520,17 +616,26 @@ def fatura_sil(fatura_id):
     conn = get_db()
     fatura = conn.execute("SELECT * FROM satislar WHERE id = ?", (fatura_id,)).fetchone()
     if fatura:
+        urun = conn.execute("SELECT koli_ici FROM stoklar WHERE id = ?", (fatura['urun_id'],)).fetchone()
+        koli_ici = urun['koli_ici'] if urun and urun['koli_ici'] and urun['koli_ici'] > 0 else 1.0
+        gercek_miktar = fatura['adet'] * koli_ici
+
         if fatura['fatura_turu'] == 'Satış Faturası':
-            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari + ? WHERE id = ?", (fatura['adet'], fatura['urun_id']))
+            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari + ? WHERE id = ?", (gercek_miktar, fatura['urun_id']))
             if fatura['odeme_tipi'] == 'Açık Hesap':
                 conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (fatura['toplam_tutar'], fatura['cari_id']))
+            elif fatura['odeme_tipi'] in ['Kredi Kartı', 'Havale / EFT'] and fatura['banka_id']:
+                conn.execute("UPDATE bankalar SET bakiye = bakiye - ? WHERE id = ?", (fatura['toplam_tutar'], fatura['banka_id']))
+                conn.execute("DELETE FROM banka_hareketleri WHERE banka_id = ? AND aciklama LIKE ?", (fatura['banka_id'], f"%Fatura ID: {fatura_id}%"))
             else:
-                # Nakit vb. satış faturası silindiğinde ilgili kasa kaydını da sil
                 conn.execute("DELETE FROM kasa WHERE fatura_id = ?", (fatura_id,))
         else:
-            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari - ? WHERE id = ?", (fatura['adet'], fatura['urun_id']))
+            conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari - ? WHERE id = ?", (gercek_miktar, fatura['urun_id']))
             if fatura['fatura_turu'] == 'Alış Faturası' and fatura['bakiye_etkiledi'] == 1:
                 conn.execute("UPDATE cariler SET bakiye = bakiye + ? WHERE id = ?", (fatura['toplam_tutar'], fatura['cari_id']))
+            if fatura['odeme_tipi'] in ['Kredi Kartı', 'Havale / EFT'] and fatura['banka_id']:
+                conn.execute("UPDATE bankalar SET bakiye = bakiye + ? WHERE id = ?", (fatura['toplam_tutar'], fatura['banka_id']))
+                conn.execute("DELETE FROM banka_hareketleri WHERE banka_id = ? AND aciklama LIKE ?", (fatura['banka_id'], f"%Fatura ID: {fatura_id}%"))
 
         conn.execute("DELETE FROM satislar WHERE id = ?", (fatura_id,))
         conn.commit()
@@ -556,6 +661,11 @@ def kasa():
             conn.execute("UPDATE cariler SET bakiye = bakiye - ? WHERE id = ?", (tutar, c_id_val))
             restoran = conn.execute("SELECT restoran_adi FROM cariler WHERE id = ?", (c_id_val,)).fetchone()
             aciklama_detay = f"Tahsilat ({odeme_tipi}): {restoran['restoran_adi']} - {aciklama} (Cari ID: {c_id_val})"
+        elif islem_turu == 'ÇIKIŞ (Ödeme)' and cari_id and cari_id != "":
+            c_id_val = int(cari_id)
+            conn.execute("UPDATE cariler SET bakiye = bakiye + ? WHERE id = ?", (tutar, c_id_val))
+            restoran = conn.execute("SELECT restoran_adi FROM cariler WHERE id = ?", (c_id_val,)).fetchone()
+            aciklama_detay = f"Ödeme ({odeme_tipi}): {restoran['restoran_adi']} - {aciklama} (Cari ID: {c_id_val})"
 
         conn.execute("INSERT INTO kasa (tarih, islem_turu, tutar, aciklama, cari_id) VALUES (?, ?, ?, ?, ?)",
                      (tarih, islem_turu, tutar, aciklama_detay, c_id_val))

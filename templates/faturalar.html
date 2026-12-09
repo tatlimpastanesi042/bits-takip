@@ -174,11 +174,20 @@
             </div>
             <div class="form-group">
                 <label>Ödeme Türü:</label>
-                <select name="odeme_tipi" id="modal_odeme_tipi" class="form-control" required>
+                <select name="odeme_tipi" id="modal_odeme_tipi" class="form-control" required onchange="toggleBankaSelect()">
                     <option value="Açık Hesap">Açık Hesap (Borçlandır)</option>
                     <option value="Nakit">Nakit</option>
                     <option value="Kredi Kartı">Kredi Kartı</option>
                     <option value="Havale / EFT">Havale / EFT</option>
+                </select>
+            </div>
+            <div class="form-group" id="banka-secim-group" style="display: none;">
+                <label>İlgili Banka Hesabı:</label>
+                <select name="banka_id" id="modal_banka_id" class="form-control">
+                    <option value="">-- Banka Seçin --</option>
+                    {% for b in bankalar %}
+                    <option value="{{ b.id }}">{{ b.banka_adi }} - {{ b.hesap_adi }} (Bakiye: {{ b.bakiye|trpara }} TL)</option>
+                    {% endfor %}
                 </select>
             </div>
             <div style="text-align: right; margin-top: 15px; display: flex; gap: 5px; justify-content: flex-end;">
@@ -219,8 +228,21 @@ function openYeniFaturaModal(tur) {
     document.getElementById('modal_urun_id').value = '';
     document.getElementById('modal_adet').value = '';
     document.getElementById('modal_odeme_tipi').value = 'Açık Hesap';
+    let bankaSelect = document.getElementById('modal_banka_id');
+    if (bankaSelect) bankaSelect.value = '';
+    toggleBankaSelect();
 
     document.getElementById('yeniFaturaModal').style.display = 'flex';
+}
+
+function toggleBankaSelect() {
+    let odemeTipi = document.getElementById('modal_odeme_tipi').value;
+    let bankaGroup = document.getElementById('banka-secim-group');
+    if (odemeTipi === 'Kredi Kartı' || odemeTipi === 'Havale / EFT') {
+        bankaGroup.style.display = 'block';
+    } else {
+        bankaGroup.style.display = 'none';
+    }
 }
 
 function closeYeniFaturaModal() {
