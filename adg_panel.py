@@ -645,7 +645,8 @@ def fatura_sil(fatura_id):
                 conn.execute("DELETE FROM kasa WHERE fatura_id = ?", (fatura_id,))
         else:
             conn.execute("UPDATE stoklar SET stok_miktari = stok_miktari - ? WHERE id = ?", (gercek_miktar, fatura['urun_id']))
-            if fatura['fatura_turu'] == 'Alış Faturası' and fatura['bakiye_etkiledi'] == 1:
+            # Alış faturası silindiğinde cari bakiyesinden düşülen tutarı geri ekle
+            if fatura['odeme_tipi'] == 'Açık Hesap':
                 conn.execute("UPDATE cariler SET bakiye = bakiye + ? WHERE id = ?", (fatura['toplam_tutar'], fatura['cari_id']))
             if fatura['odeme_tipi'] in ['Kredi Kartı', 'Havale / EFT'] and fatura['banka_id']:
                 conn.execute("UPDATE bankalar SET bakiye = bakiye + ? WHERE id = ?", (fatura['toplam_tutar'], fatura['banka_id']))
