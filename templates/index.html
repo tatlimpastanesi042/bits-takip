@@ -1,94 +1,92 @@
 {% extends "base.html" %}
-{% block title %}Genel Durum - ADG ERP{% endblock %}
+{% block title %}Dashboard - Bilsoft Modern{% endblock %}
 {% block content %}
-<div style="margin-bottom: 10px;">
-    <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 4px 8px; font-weight: bold; font-size: 11px; margin-bottom: 8px;">
-        Duyurular
+<!-- ÜST ARAMA VE WIDGET ALANI -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 style="margin: 0; font-size: 20px; color: #1E3A8A; font-weight: 700;">Dashboard</h2>
+    <div style="display: flex; gap: 15px; align-items: center;">
+        <input type="text" placeholder="Ara... (Ayarlar, Cariler)" style="width: 280px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px; outline: none;">
+        <div style="background: #E0E7FF; color: #1E40AF; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">Ücretsiz Paket</div>
     </div>
-
-    <div style="display: flex; justify-content: space-between; align-items: center; background: #F0F0F0; border: 1px solid #ACACAC; padding: 6px 10px; margin-bottom: 8px; font-size: 11px;">
-        <div>
-            <span style="color: #008000; font-weight: bold;">Okunan Duyurular</span> &nbsp;&nbsp;&nbsp; <b>9</b>
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-            <span style="color: #CC0000; font-weight: bold;">Okunmayan Duyurular:</span> &nbsp;&nbsp; <b>0</b>
-        </div>
-        <div>
-            <button style="background: #E3E3E3; border: 1px solid #7A7A7A; padding: 2px 12px; cursor: pointer; font-family: Tahoma; font-size: 11px;" onclick="alert('Duyuru okundu olarak işaretlendi.')">Oku</button>
-            <button style="background: #3B6EA8; color: white; border: 1px solid #284E7A; padding: 2px 12px; cursor: pointer; font-family: Tahoma; font-size: 11px;" onclick="alert('Tüm duyurular gösteriliyor.')">Tümünü</button>
-        </div>
-    </div>
-
-    <table style="width: 100%; border-collapse: collapse; background: white; border: 1px solid #ACACAC; font-size: 11px;">
-        <thead>
-            <tr style="background: #E6E6E6; border-bottom: 1px solid #ACACAC; text-align: left;">
-                <th style="padding: 5px; border-right: 1px solid #ACACAC;">Başlık</th>
-                <th style="padding: 5px; width: 120px;">Tarih</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
-                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('04 Nisan 2026 Planlı Bakım Çalışması detayı.')">04 Nisan 2026 Planlı Bakım Çalışması</td>
-                <td style="padding: 4px 5px;">04.04.2026</td>
-            </tr>
-            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
-                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('29 Ekim e-Belge Planlı Bakım.')">29 Ekim 2025 e-Belge Planlı Bakım Çalışması</td>
-                <td style="padding: 4px 5px;">27.10.2025</td>
-            </tr>
-            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
-                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('Önemli Hatırlatma detayları.')">Önemli Hatırlatma !</td>
-                <td style="padding: 4px 5px;">19.06.2025</td>
-            </tr>
-            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
-                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('Kurban Bayramınız Kutlu Olsun!')">Kurban Bayramınız Kutlu Olsun !</td>
-                <td style="padding: 4px 5px;">05.06.2025</td>
-            </tr>
-            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
-                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('E-arşiv Faturalarda Yeni Düzenleme.')">E-arşiv Faturalarda Yeni Düzenleme</td>
-                <td style="padding: 4px 5px;">03.04.2025</td>
-            </tr>
-            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
-                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('ÖKC Zorunluluğu Hakkında.')">ÖKC Zorunluluğu Hakkında</td>
-                <td style="padding: 4px 5px;">27.02.2025</td>
-            </tr>
-            <tr style="background: #EAF2D3; border-bottom: 1px solid #E0E0E0;">
-                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('e-Belge Planlı Bakım Çalışması.')">e-Belge Planlı Bakım Çalışması</td>
-                <td style="padding: 4px 5px;">13.12.2024</td>
-            </tr>
-            <tr style="background: #EAF2D3;">
-                <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; color: #0000CC; cursor: pointer;" onclick="alert('Güncelleme Yayınlandı!')">Güncelleme Yayınlandı!</td>
-                <td style="padding: 4px 5px;">13.11.2024</td>
-            </tr>
-        </tbody>
-    </table>
 </div>
 
-<div style="display: flex; gap: 15px; align-items: center; margin: 10px 0; font-size: 11px;">
-    <div>İlk Tarih <input type="text" value="01.12.2026" style="width: 80px; padding: 2px; border: 1px solid #ACACAC;"> 📅</div>
-    <div>Son Tarih <input type="text" value="31.12.2026" style="width: 80px; padding: 2px; border: 1px solid #ACACAC;"> 📅</div>
-    <button style="background: #3B6EA8; color: white; border: 1px solid #284E7A; padding: 3px 15px; cursor: pointer; font-family: Tahoma; font-size: 11px;" onclick="alert('Veriler güncellendi.')">Yenile</button>
+<!-- ÜST ÖZET KARTLARI (4'lü Grid) -->
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px;">
+
+    <!-- Kart 1: Likit Varlık / Nakit Akış -->
+    <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; color: #64748B; font-size: 13px; margin-bottom: 10px;">
+            <span>Likit Varlık</span>
+            <span>Toplam Borç</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; color: #0F172A; margin-bottom: 20px;">
+            <span>₺{{ net_bakiye|trpara if net_bakiye is defined else '0,00' }}</span>
+            <span style="color: #EF4444;">₺0,00</span>
+        </div>
+        <div style="border-top: 1px solid #F1F5F9; padding-top: 15px; display: flex; justify-content: space-between; font-size: 12px; color: #64748B;">
+            <div>Toplam Giriş: <b style="color: #10B981;">₺{{ toplam_giris|trpara if toplam_giris is defined else '0,00' }}</b></div>
+            <div>Toplam Çıkış: <b style="color: #EF4444;">₺{{ toplam_cikis|trpara if toplam_cikis is defined else '0,00' }}</b></div>
+        </div>
+    </div>
+
+    <!-- Kart 2: Alacaklar / Tahsil Edilen -->
+    <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: #64748B;">
+            <div style="display: flex; align-items: center; gap: 6px;"><span style="width: 8px; height: 8px; background: #3B82F6; border-radius: 50%;"></span> Tahsil Edilen</div>
+            <span style="font-weight: 600; color: #0F172A;">₺0,00</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: #64748B;">
+            <div style="display: flex; align-items: center; gap: 6px;"><span style="width: 8px; height: 8px; background: #94A3B8; border-radius: 50%;"></span> Kalan</div>
+            <span style="font-weight: 600; color: #0F172A;">₺0,00</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #64748B;">
+            <div style="display: flex; align-items: center; gap: 6px;"><span style="width: 8px; height: 8px; background: #EF4444; border-radius: 50%;"></span> Geciken</div>
+            <span style="font-weight: 600; color: #EF4444;">₺0,00</span>
+        </div>
+        <div style="border-top: 1px solid #F1F5F9; margin-top: 15px; padding-top: 12px; display: flex; justify-content: space-between; font-weight: 700; font-size: 13px;">
+            <span>Toplam</span>
+            <span>₺0,00</span>
+        </div>
+    </div>
+
+    <!-- Kart 3: Hızlı İşlem Kısayolları -->
+    <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #E2E8F0; display: flex; flex-direction: column; justify-content: space-between;">
+        <div style="font-weight: 700; color: #0F172A; font-size: 14px; margin-bottom: 10px;">Hızlı İşlemler</div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+            <a href="/faturalar" style="background: #EFF6FF; color: #1D4ED8; padding: 10px; border-radius: 6px; text-decoration: none; text-align: center; font-weight: 600; font-size: 12px;">+ Yeni Fatura</a>
+            <a href="/cariler" style="background: #F0FDF4; color: #15803D; padding: 10px; border-radius: 6px; text-decoration: none; text-align: center; font-weight: 600; font-size: 12px;">+ Yeni Cari</a>
+            <a href="/stoklar" style="background: #FEF3C7; color: #B45309; padding: 10px; border-radius: 6px; text-decoration: none; text-align: center; font-weight: 600; font-size: 12px;">+ Yeni Stok</a>
+            <a href="/gelir_gider" style="background: #FCE7F3; color: #BE185D; padding: 10px; border-radius: 6px; text-decoration: none; text-align: center; font-weight: 600; font-size: 12px;">+ Gelir / Gider</a>
+        </div>
+    </div>
+
 </div>
 
-<div style="display: flex; gap: 15px;">
-    <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 10px; display: flex; align-items: center; gap: 15px;">
-        <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 10px;">🧾</div>
-        <div>
-            <div style="font-size: 18px; font-weight: bold; color: #000;">{{ "%.2f"|format(toplam_satis) }}</div>
-            <div style="font-size: 11px; color: #666;">Günlük Satış</div>
+<!-- ORTA ALAN: Vadesi Gelen Çekler ve Alış/Satış Faturaları -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+
+    <!-- Sol Grafik Box -->
+    <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <div>
+                <div style="font-weight: 700; color: #0F172A; font-size: 15px;">Vadesi Gelen Çekler</div>
+                <div style="font-size: 12px; color: #64748B;">07.12.2026 - 13.12.2026</div>
+            </div>
+            <div style="background: #EFF6FF; color: #1D4ED8; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Net: ₺0,00</div>
+        </div>
+        <div style="height: 160px; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-size: 13px; border: 2px dashed #F1F5F9; border-radius: 8px;">
+            Bu hafta içinde vadesi gelen aktif çek bulunmamaktadır.
         </div>
     </div>
-    <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 10px; display: flex; align-items: center; gap: 15px;">
-        <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 10px;">📊</div>
-        <div>
-            <div style="font-size: 18px; font-weight: bold; color: #000;">0,00</div>
-            <div style="font-size: 11px; color: #666;">Toplam Alacaklandırma</div>
+
+    <!-- Sağ Grafik Box -->
+    <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #E2E8F0;">
+        <div style="font-weight: 700; color: #0F172A; font-size: 15px; margin-bottom: 5px;">Alış & Satış Faturaları</div>
+        <div style="font-size: 12px; color: #64748B; margin-bottom: 15px;">Haftanın günlerine göre · Son 6 ay</div>
+        <div style="height: 160px; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-size: 13px; border: 2px dashed #F1F5F9; border-radius: 8px;">
+            Fatura hareketi özeti
         </div>
     </div>
-    <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 10px; display: flex; align-items: center; gap: 15px;">
-        <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 10px;">📉</div>
-        <div>
-            <div style="font-size: 18px; font-weight: bold; color: #000;">0,00</div>
-            <div style="font-size: 11px; color: #666;">Toplam Borçlandırma</div>
-        </div>
-    </div>
+
 </div>
 {% endblock %}
