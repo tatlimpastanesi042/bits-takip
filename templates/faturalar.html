@@ -125,8 +125,8 @@
 
         <!-- 4) Çerçeveli Grup -->
         <div class="btn-group-box">
-            <button id="btn-fatura-duzelt" onclick="openFaturaDuzeltModal()" class="side-action-btn" style="border: 1px solid #777; background: #EEE; color: #888; cursor: not-allowed;" disabled>Fatura Düzelt</button>
-            <button id="btn-fatura-sil" onclick="faturaSil()" class="side-action-btn" style="border: 1px solid #777; background: #EEE; color: #888; cursor: not-allowed;" disabled>Fatura Sil</button>
+            <button id="btn-fatura-duzelt" onclick="openFaturaDuzeltModal()" class="side-action-btn" style="border: 1px solid #777; background: #0078D7; color: #FFF; cursor: pointer;">Fatura Düzelt</button>
+            <button id="btn-fatura-sil" onclick="faturaSil()" class="side-action-btn" style="border: 1px solid #777; background: #DC3545; color: #FFF; cursor: pointer;">Fatura Sil</button>
         </div>
 
     </div>
@@ -313,15 +313,15 @@ function applyFaturaFilters() {
 }
 
 function faturaSil() {
-    let checkedBoxes = Array.from(document.querySelectorAll('.row-select')).filter(cb => cb.checked);
-    if (checkedBoxes.length !== 1) {
-        alert('Lütfen silmek için 1 fatura seçiniz.');
+    let checkedBoxes = Array.from(document.querySelectorAll('.row-select:checked'));
+    if (checkedBoxes.length === 0) {
+        alert('Lütfen silmek için en az bir fatura seçiniz.');
         return;
     }
-    let row = checkedBoxes[0].closest('tr');
-    let id = row.getAttribute('data-id');
     if (confirm('Seçilen faturayı silmek ve stok/cari etkilerini geri almak istediğinize emin misiniz?')) {
-        window.location.href = '/fatura_sil/' + id;
+        let row = checkedBoxes[0].closest('tr');
+        let id = row.getAttribute('data-id');
+        window.open('/fatura_sil/' + id, '_self');
     }
 }
 
