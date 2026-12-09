@@ -7,6 +7,14 @@ app = Flask(__name__)
 app.secret_key = 'adg_erp_secret_key'
 DB_PATH = r"C:\Users\Hp\claude-deneme\adg_muhasebe.db"
 
+# Güvenlik Başlıkları Middleware
+@app.after_request
+def add_security_headers(response):
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    return response
+
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
