@@ -6,7 +6,7 @@
     Faturalar
 </div>
 
-<!-- Flask Flash Mesajları (Hata ve Başarı Uyarıları) -->
+<!-- Flask Flash Mesajları -->
 {% with messages = get_flashed_messages(with_categories=true) %}
 {% if messages %}
 <div style="background: #F8D7DA; color: #721C24; padding: 10px 15px; margin: 10px 16px; border: 1px solid #F5C6CB; border-radius: 4px; font-weight: bold;">
@@ -17,7 +17,7 @@
 {% endif %}
 {% endwith %}
 
-<!-- DİK İKİ BÖLÜM (Sol İçerik / Sağ Buton Sütunu) -->
+<!-- DİK İKİ BÖLÜM -->
 <div class="split-container">
 
     <!-- SOL: Tablolar ve Bölümler -->
@@ -94,7 +94,6 @@
 
         </div>
 
-
     </div>
 
     <!-- SAĞ: Dikey Buton Sütunları -->
@@ -123,7 +122,7 @@
             <button onclick="faturaIslemYonlendir('kopyala')" class="side-action-btn accent-btn" style="background: #E08214; color: white;">Kopyala (F7)</button>
         </div>
 
-        <!-- 4) Çerçeveli Grup -->
+        <!-- 4) Çerçeveli Grup (Daima Aktif Fatura Sil ve Düzelt) -->
         <div class="btn-group-box">
             <button id="btn-fatura-duzelt" onclick="openFaturaDuzeltModal()" class="side-action-btn" style="border: 1px solid #777; background: #0078D7; color: #FFF; cursor: pointer;">Fatura Düzelt</button>
             <button id="btn-fatura-sil" onclick="faturaSil()" class="side-action-btn" style="border: 1px solid #777; background: #DC3545; color: #FFF; cursor: pointer;">Fatura Sil</button>
@@ -147,7 +146,6 @@
                     <option value="Satış Faturası">Satış Faturası (Carilere Mal Satışı)</option>
                     <option value="Alış Faturası">Alış Faturası (Tedarikçiden Mal Alımı)</option>
                 </select>
-                <!-- Fatura türü kilitliyken formla gönderilebilmesi için gizli input -->
                 <input type="hidden" name="fatura_turu" id="hidden_fatura_turu" disabled>
             </div>
             <div class="form-group">
@@ -315,30 +313,29 @@ function applyFaturaFilters() {
 function faturaSil() {
     let checkedBoxes = Array.from(document.querySelectorAll('.row-select:checked'));
     if (checkedBoxes.length === 0) {
-        alert('Lütfen silmek için en az bir fatura seçiniz.');
+        alert('Lütfen silmek için faturanın solundaki kutucuğu (checkbox) işaretleyiniz.');
         return;
     }
-    if (confirm('Seçilen faturayı silmek ve stok/cari etkilerini geri almak istediğinize emin misiniz?')) {
-        let row = checkedBoxes[0].closest('tr');
-        let id = row.getAttribute('data-id');
-        window.open('/fatura_sil/' + id, '_self');
+    let row = checkedBoxes[0].closest('tr');
+    let id = row.getAttribute('data-id');
+    if (confirm('Seçilen FAT-' + id + ' numaralı faturayı silmek ve stok/cari/kasa etkilerini geri almak istediğinize emin misiniz?')) {
+        window.location.href = '/fatura_sil/' + id;
     }
 }
 
 function faturaIslemYonlendir(islem) {
     if (islem === 'birlestir') {
-        alert('Fatura birleştirme modülü aktif. Seçili faturalar tek merkezde birleştirilebilir.');
+        alert('Fatura birleştirme modülü aktif.');
     } else if (islem === 'irsaliye_faturalandir') {
         alert('İrsaliye faturalandırma işlemi hazır.');
     } else if (islem === 'alis_donustur' || islem === 'satis_donustur') {
-        alert('Fatura türü dönüştürme işlemi için lütfen Fatura Düzelt kullanın.');
+        alert('Lütfen Fatura Düzelt kullanın.');
     } else if (islem === 'kopyala') {
         let checked = document.querySelectorAll('.row-select:checked');
         if (checked.length !== 1) {
             alert('Lütfen kopyalamak için 1 fatura seçiniz.');
             return;
         }
-        alert('Seçilen fatura şablonu kopyalandı, yeni fatura oluşturabilirsiniz.');
         openYeniFaturaModal('Satış Faturası');
     }
 }
@@ -356,40 +353,18 @@ function faturaAltIslem(islem) {
     } else if (islem === 'bilgi') {
         alert('Fatura detay ve entegrasyon bilgileri tam ve onaylıdır.');
     } else if (islem === 'toplu') {
-        alert('Toplu fatura işlemleri ve döküm ekranı aktif.');
+        alert('Toplu fatura işlemleri aktif.');
     }
 }
+
 function checkFaturaSelection() {
-    let checkedBoxes = Array.from(document.querySelectorAll('.row-select')).filter(cb => cb.checked);
-    let btnDuzelt = document.getElementById('btn-fatura-duzelt');
-    let btnSil = document.getElementById('btn-fatura-sil');
-    if (checkedBoxes.length === 1) {
-        btnDuzelt.disabled = false;
-        btnDuzelt.style.background = '#0078D7';
-        btnDuzelt.style.color = '#FFF';
-        btnDuzelt.style.cursor = 'pointer';
-
-        btnSil.disabled = false;
-        btnSil.style.background = '#DC3545';
-        btnSil.style.color = '#FFF';
-        btnSil.style.cursor = 'pointer';
-    } else {
-        btnDuzelt.disabled = true;
-        btnDuzelt.style.background = '#EEE';
-        btnDuzelt.style.color = '#888';
-        btnDuzelt.style.cursor = 'not-allowed';
-
-        btnSil.disabled = true;
-        btnSil.style.background = '#EEE';
-        btnSil.style.color = '#888';
-        btnSil.style.cursor = 'not-allowed';
-    }
+    // Daima aktif kalacak
 }
 
 function openFaturaDuzeltModal() {
-    let checkedBoxes = Array.from(document.querySelectorAll('.row-select')).filter(cb => cb.checked);
+    let checkedBoxes = Array.from(document.querySelectorAll('.row-select:checked'));
     if (checkedBoxes.length !== 1) {
-        alert('Lütfen düzenlemek için bir fatura seçiniz.');
+        alert('Lütfen düzenlemek için 1 fatura seçiniz.');
         return;
     }
     let row = checkedBoxes[0].closest('tr');
