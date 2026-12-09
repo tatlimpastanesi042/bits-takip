@@ -1,120 +1,163 @@
 {% extends "base.html" %}
 {% block title %}Gelir / Gider Yönetimi - ADG ERP{% endblock %}
 {% block content %}
-<div class="split-container" style="height: calc(100vh - 100px); display: flex;">
 
-    <!-- SOL İÇERİK ALANI -->
-    <div class="left-section" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 5px;">
-
-        <!-- ÜST TABLO: Sabit Gelir / Gider Kalemleri -->
-        <div class="win-section-box" style="flex: 1; margin-bottom: 5px; display: flex; flex-direction: column;">
-            <div class="win-section-header" style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 4px 8px; font-weight: bold; font-size: 11px; display: flex; justify-content: space-between;">
-                <span>Gelir / Gider Kalemleri</span>
-                <span>Toplam {{ gider_kalemleri|length }}</span>
-            </div>
-            <div class="filter-bar" style="padding: 4px; background: #F0F0F0; border-bottom: 1px solid #ACACAC;">
-                <input type="text" class="search-input" placeholder="Arama..." style="width: 100%; padding: 3px; font-size: 11px;">
-            </div>
-            <div class="table-container" style="flex: 1; overflow-y: auto; background: white; border: 1px solid #ACACAC;">
-                <table class="win-table" style="width: 100%; border-collapse: collapse; font-size: 11px;">
-                    <thead>
-                        <tr style="background: #E6E6E6; border-bottom: 1px solid #ACACAC; text-align: left;">
-                            <th style="padding: 5px; border-right: 1px solid #ACACAC; width: 60px;">ID</th>
-                            <th style="padding: 5px; border-right: 1px solid #ACACAC;">Masraf / Gelir Kalemi Adı</th>
-                            <th style="padding: 5px; width: 100px;">Kategori</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for g in gider_kalemleri %}
-                        <tr style="border-bottom: 1px solid #E0E0E0;">
-                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0;">{{ g.id }}</td>
-                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0;"><b>{{ g.kalem_adi }}</b></td>
-                            <td style="padding: 4px 5px;">Genel Gider</td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="3" style="text-align: center; padding: 15px; color: #666;">Kayıtlı masraf kalemi bulunamadı.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- ALT TABLO: Gerçekleşen Gelir / Gider İşlemleri (Kasa / Gider Hareketleri) -->
-        <div class="win-section-box" style="flex: 1; display: flex; flex-direction: column;">
-            <div class="win-section-header" style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 4px 8px; font-weight: bold; font-size: 11px;">
-                Gelir / Gider Hareketleri ve İşlemleri
-            </div>
-            <div class="table-container" style="flex: 1; overflow-y: auto; background: white; border: 1px solid #ACACAC;">
-                <table class="win-table" style="width: 100%; border-collapse: collapse; font-size: 11px;">
-                    <thead>
-                        <tr style="background: #E6E6E6; border-bottom: 1px solid #ACACAC; text-align: left;">
-                            <th style="padding: 5px; border-right: 1px solid #ACACAC; width: 110px;">Tarih</th>
-                            <th style="padding: 5px; border-right: 1px solid #ACACAC; width: 90px;">Evrak No</th>
-                            <th style="padding: 5px; border-right: 1px solid #ACACAC;">Açıklama / Kalem</th>
-                            <th style="padding: 5px; border-right: 1px solid #ACACAC; width: 80px;">Öde Şekli</th>
-                            <th style="padding: 5px; border-right: 1px solid #ACACAC; width: 70px;">Tip</th>
-                            <th style="padding: 5px; width: 90px; text-align: right;">Tutar</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for k in kasa_hareketleri %}
-                        <tr style="border-bottom: 1px solid #E0E0E0;">
-                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0;">{{ k.tarih }}</td>
-                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0;">KASA-{{ k.id }}</td>
-                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0;">{{ k.aciklama }}</td>
-                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0;">Nakit</td>
-                            <td style="padding: 4px 5px; border-right: 1px solid #E0E0E0; font-weight: bold; color: {% if 'GİRİŞ' in k.islem_turu %}#28A745{% else %}#DC3545{% endif %};">
-                                {% if 'GİRİŞ' in k.islem_turu %}Gelir{% else %}Gider{% endif %}
-                            </td>
-                            <td style="padding: 4px 5px; text-align: right; font-weight: bold;">{{ k.tutar|trpara }} TL</td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="6" style="text-align: center; padding: 15px; color: #666;">Henüz gelir/gider hareketi bulunmamaktadır.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- ALT ÖZET KARTLARI -->
-        <div style="display: flex; gap: 10px; margin-top: 5px;">
-            <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 8px; display: flex; align-items: center; gap: 10px;">
-                <div style="font-size: 14px; font-weight: bold; color: #008000;">{{ toplam_giris|trpara }} TL</div>
-                <div style="font-size: 11px; color: #555;">Toplam Giriş</div>
-            </div>
-            <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 8px; display: flex; align-items: center; gap: 10px;">
-                <div style="font-size: 14px; font-weight: bold; color: #DC3545;">{{ toplam_cikis|trpara }} TL</div>
-                <div style="font-size: 11px; color: #555;">Toplam Çıkış</div>
-            </div>
-            <div style="flex: 1; background: white; border: 1px solid #ACACAC; padding: 8px; display: flex; align-items: center; gap: 10px;">
-                <div style="font-size: 14px; font-weight: bold; color: #0078D7;">{{ net_bakiye|trpara }} TL</div>
-                <div style="font-size: 11px; color: #555;">Bakiye (Net Kasa)</div>
-            </div>
-        </div>
-
+<!-- ÜST KISIM: Gelir / Gider Kalemleri (Tanımlar) -->
+<div class="win-section-box" style="margin-bottom: 5px;">
+    <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 3px 6px; font-weight: bold; font-size: 11px; display: flex; justify-content: space-between; align-items: center;">
+        <span>Gelir / Gider</span>
+        <span style="font-weight: normal; color: #333;">Gelir Gider &nbsp; <b>{{ gider_kalemleri|length }}</b></span>
     </div>
 
-    <!-- SAĞ BUTON SÜTUNU (Gönderdiğiniz Bilsoft Gelir/Gider Ekranındaki Mavi Butonlar) -->
-    <div class="right-buttons-col" style="width: 170px; background: #E3E3E3; border-left: 1px solid #999; padding: 5px; display: flex; flex-direction: column; gap: 4px;">
+    <!-- Üst Tablo Başlık ve Filtreleri -->
+    <table style="width: 100%; border-collapse: collapse; background: #F0F0F0; border-left: 1px solid #ACACAC; border-right: 1px solid #ACACAC; font-size: 11px;">
+        <tr style="border-bottom: 1px solid #ACACAC;">
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; text-align: left;">Adı</th>
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; text-align: left;">Kategori</th>
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; text-align: left;">Kodu</th>
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; text-align: left;">Açıklama</th>
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; text-align: left; width: 80px;">No</th>
+            <th style="padding: 3px; text-align: left; width: 70px;">Şube</th>
+        </tr>
+        <tr style="background: #FFF; border-bottom: 1px solid #ACACAC;">
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" class="search-input" placeholder="" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" class="search-input" placeholder="" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" class="search-input" placeholder="" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" class="search-input" placeholder="" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" class="search-input" placeholder="" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px;"><input type="text" class="search-input" placeholder="" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+        </tr>
+    </table>
 
-        <div style="background: #1A3452; color: white; padding: 4px; font-size: 11px; font-weight: bold; text-align: center; margin-bottom: 2px;">Kategori İşlemleri</div>
-        <button onclick="openYeniKalemModal()" class="side-action-btn primary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 7px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">+ Ekle (Kalem)</button>
-        <button onclick="alert('Lütfen düzenlenecek kalemi seçin.')" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 7px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">Düzenle</button>
-        <button onclick="alert('Lütfen silinecek kalemi seçin.')" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 7px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">Sil</button>
-        <button onclick="alert('Kategori atama ekranı.')" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 7px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">Kategori Ata</button>
+    <!-- Üst Tablo Verileri ve Sağ Butonlar Yan Yana -->
+    <div style="display: flex; border: 1px solid #ACACAC; border-top: none; background: white;">
+        <div style="flex: 1; height: 160px; overflow-y: auto;">
+            <table class="win-table" style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                <tbody>
+                    {% for g in gider_kalemleri %}
+                    <tr style="border-bottom: 1px solid #E0E0E0; cursor: pointer;" onclick="document.querySelectorAll('.kalem-row').forEach(r=>r.style.background='white'); this.style.background='#C5D8F1';" class="kalem-row">
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0;"><b>{{ g.kalem_adi }}</b></td>
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0;">Genel Masraf</td>
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0;">K-{{ g.id }}</td>
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0;">{{ g.kalem_adi }} tanımı</td>
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0;">{{ g.id }}</td>
+                        <td style="padding: 3px 5px;">Merkez</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 15px; color: #666;">Kayıtlı kalem bulunamadı.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
-        <div style="background: #1A3452; color: white; padding: 4px; font-size: 11px; font-weight: bold; text-align: center; margin: 6px 0 2px 0;">Gelir Gider İşlemleri</div>
-        <button onclick="openGelirGiderModal('GİRİŞ (Tahsilat)')" class="side-action-btn primary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 7px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">⬆️ Gelir İşle</button>
-        <button onclick="openGelirGiderModal('ÇIKIŞ (Ödeme)')" class="side-action-btn primary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 7px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">⬇️ Gider İşle</button>
-        <button onclick="window.location.href='/bankalar'" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 7px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">💳 Öde / Tahsil Et</button>
-        <button onclick="alert('Detaylı rapor görüntüleniyor.')" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 7px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">📊 Detaylı Rapor</button>
-        <button onclick="window.location.href='/'" class="side-action-btn secondary-btn" style="background: #EFEFEF; border: 1px solid #777; padding: 7px; text-align: left; cursor: pointer; font-size: 11px; width: 100%;">🚪 Çıkış</button>
+        <!-- Sağ Üst Mavi Butonlar Sütunu -->
+        <div style="width: 175px; background: #E3E3E3; border-left: 1px solid #ACACAC; padding: 4px; display: flex; flex-direction: column; gap: 4px;">
+            <div style="font-weight: bold; font-size: 11px; color: #1A3452; text-align: center; margin-bottom: 2px;">Gelir / Gider</div>
+            <button onclick="openYeniKalemModal()" class="side-action-btn primary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">➕ Ekle</button>
+            <button onclick="alert('Düzenleme için kalem seçiniz.')" class="side-action-btn secondary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">✏️ Düzenle</button>
+            <button onclick="alert('Silme için kalem seçiniz.')" class="side-action-btn secondary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">❌ Sil</button>
+            <button onclick="alert('Kategori atama.')" class="side-action-btn secondary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">🗑️ Kategori Ata</button>
+        </div>
+    </div>
+</div>
+
+<!-- ALT KISIM: Gelir / Gider İşlemleri -->
+<div class="win-section-box">
+    <div style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 3px 6px; font-weight: bold; font-size: 11px; display: flex; justify-content: space-between; align-items: center;">
+        <span>Gelir / Gider İşlemleri</span>
+        <span style="font-weight: normal; color: #333;">İşlem &nbsp; <b>{{ kasa_hareketleri|length }}</b></span>
     </div>
 
+    <!-- Alt Tablo Filtre Satırı ve Butonlar -->
+    <table style="width: 100%; border-collapse: collapse; background: #F0F0F0; border-left: 1px solid #ACACAC; border-right: 1px solid #ACACAC; font-size: 11px;">
+        <tr style="border-bottom: 1px solid #ACACAC;">
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; width: 100px; text-align: left;">1.01.2000 📅</th>
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; width: 100px; text-align: left;">Evrak No</th>
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; text-align: left;">Açıklama</th>
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; width: 80px; text-align: left;">Ödeme Şekli</th>
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; width: 60px; text-align: left;">Tip</th>
+            <th style="padding: 3px; border-right: 1px solid #ACACAC; width: 90px; text-align: left;">Ödeme Durumu</th>
+            <th style="padding: 3px; text-align: left; width: 80px;">Tutar</th>
+        </tr>
+        <tr style="background: #FFF; border-bottom: 1px solid #ACACAC;">
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" value="9.12.2026" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;"><input type="text" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+            <td style="padding: 2px; border-right: 1px solid #ACACAC;">
+                <div style="display: flex; gap: 2px; font-size: 9px; font-weight: bold;">
+                    <span style="background: #000; color: #fff; padding: 1px 3px;">Ödenmiş</span>
+                    <span style="background: #008000; color: #fff; padding: 1px 3px;">Ödenecek</span>
+                    <span style="background: #FF0000; color: #fff; padding: 1px 3px;">Gecikmiş</span>
+                </div>
+            </td>
+            <td style="padding: 2px;"><input type="text" style="width:100%; border:1px solid #7F9DB9; padding:2px;"></td>
+        </tr>
+    </table>
+
+    <!-- Alt Tablo Verileri ve Sağ Mavi İşlem Butonları Yan Yana -->
+    <div style="display: flex; border: 1px solid #ACACAC; border-top: none; background: white;">
+        <div style="flex: 1; height: 180px; overflow-y: auto;">
+            <table class="win-table" style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                <tbody>
+                    {% for k in kasa_hareketleri %}
+                    <tr style="border-bottom: 1px solid #E0E0E0;">
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0; width: 100px;">{{ k.tarih }}</td>
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0; width: 100px;">KASA-{{ k.id }}</td>
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0;">{{ k.aciklama }}</td>
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0; width: 80px;">Nakit</td>
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0; width: 60px; font-weight: bold; color: {% if 'GİRİŞ' in k.islem_turu %}#28A745{% else %}#DC3545{% endif %};">
+                            {% if 'GİRİŞ' in k.islem_turu %}Gelir{% else %}Gider{% endif %}
+                        </td>
+                        <td style="padding: 3px 5px; border-right: 1px solid #E0E0E0; width: 90px;">Ödenmiş</td>
+                        <td style="padding: 3px 5px; text-align: right; font-weight: bold; width: 80px;">{{ k.tutar|trpara }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 15px; color: #666;">Kayıtlı gelir/gider işlemi bulunmamaktadır.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Sağ Alt Mavi İşlem Butonları Sütunu -->
+        <div style="width: 175px; background: #E3E3E3; border-left: 1px solid #ACACAC; padding: 4px; display: flex; flex-direction: column; gap: 4px;">
+            <div style="font-weight: bold; font-size: 11px; color: #1A3452; text-align: center; margin-bottom: 2px;">Gelir Gider İşlemleri</div>
+            <button onclick="openGelirGiderModal('GİRİŞ (Tahsilat)')" class="side-action-btn primary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">⬆️ Gelir İşle</button>
+            <button onclick="openGelirGiderModal('ÇIKIŞ (Ödeme)')" class="side-action-btn primary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">⬇️ Gider İşle</button>
+            <button onclick="window.location.href='/bankalar'" class="side-action-btn secondary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">💳 Öde / Tahsil Et</button>
+            <button onclick="alert('Düzenleme için işlem seçiniz.')" class="side-action-btn secondary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">✏️ Düzelt</button>
+            <button onclick="alert('Silme için işlem seçiniz.')" class="side-action-btn secondary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">❌ Sil</button>
+            <button onclick="window.location.href='/'" class="side-action-btn secondary-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px; text-align: left; cursor: pointer; font-size: 11px; font-weight: bold; width: 100%;">🚪 Çıkış</button>
+        </div>
+    </div>
+</div>
+
+<!-- EN ALT: Genel Raporlar ve Özet Kutuları -->
+<div style="display: flex; gap: 10px; margin-top: 5px; align-items: center;">
+    <div style="display: flex; gap: 5px;">
+        <button onclick="alert('Detaylı Rapor oluşturuluyor.')" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px 15px; font-size: 11px; font-weight: bold; cursor: pointer;">📈 Detaylı Rapor</button>
+        <button onclick="alert('Bakiye Raporu oluşturuluyor.')" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 6px 15px; font-size: 11px; font-weight: bold; cursor: pointer;">📊 Bakiye Raporu</button>
+    </div>
+
+    <div style="display: flex; gap: 10px; flex: 1; justify-content: flex-end;">
+        <div style="background: white; border: 1px solid #ACACAC; padding: 5px 15px; min-width: 130px; text-align: right;">
+            <div style="font-size: 16px; font-weight: bold; color: #008000;">{{ toplam_giris|trpara }}</div>
+            <div style="font-size: 10px; color: #008000; font-weight: bold;">Toplam Giriş</div>
+        </div>
+        <div style="background: white; border: 1px solid #ACACAC; padding: 5px 15px; min-width: 130px; text-align: right;">
+            <div style="font-size: 16px; font-weight: bold; color: #DC3545;">{{ toplam_cikis|trpara }}</div>
+            <div style="font-size: 10px; color: #DC3545; font-weight: bold;">Toplam Çıkış</div>
+        </div>
+        <div style="background: white; border: 1px solid #ACACAC; padding: 5px 15px; min-width: 130px; text-align: right;">
+            <div style="font-size: 16px; font-weight: bold; color: #0078D7;">{{ net_bakiye|trpara }}</div>
+            <div style="font-size: 10px; color: #0078D7; font-weight: bold;">Bakiye</div>
+        </div>
+    </div>
 </div>
 
 <!-- YENİ KALEM EKLEME MODALI -->
@@ -127,8 +170,8 @@
         <form method="POST" action="/gelir_gider" style="padding: 15px; font-size: 11px;">
             <input type="hidden" name="action" value="yeni_kalem">
             <div class="form-group" style="margin-bottom: 12px;">
-                <label style="display: block; margin-bottom: 3px; font-weight: bold;">Kalem Adı (Örn: Nakliye, Reklam vb.):</label>
-                <input type="text" name="kalem_adi" class="form-control" style="width: 100%; padding: 4px;" required>
+                <label style="display: block; margin-bottom: 3px; font-weight: bold;">Kalem Adı:</label>
+                <input type="text" name="kalem_adi" class="form-control" style="width: 100%; padding: 4px;" required placeholder="Örn: Nakliye, Reklam vb.">
             </div>
             <div style="text-align: right; display: flex; gap: 5px; justify-content: flex-end;">
                 <button type="submit" class="win-btn" style="background: #0078D7; color: white; border: 1px solid #284E7A; padding: 5px 15px; cursor: pointer;">Kaydet</button>
