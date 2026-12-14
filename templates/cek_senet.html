@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Çek / Senet Modülü - ADG ERP{% endblock %}
+{% block content %}
+<div class="split-container" style="height: calc(100vh - 100px); display: flex;">
+    <div class="left-section" style="flex: 1; display: flex; flex-direction: column; padding: 5px;">
+        <div class="win-section-box" style="flex: 1; margin-bottom: 5px; display: flex; flex-direction: column;">
+            <div class="win-section-header" style="background: #E6E6E6; border: 1px solid #ACACAC; padding: 4px 8px; font-weight: bold; font-size: 11px;">
+                <span>Çek ve Senet Listesi</span>
+            </div>
+            <div class="table-container" style="flex: 1; overflow-y: auto; background: white; border: 1px solid #ACACAC;">
+                <table class="win-table" style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #E0E0E0; font-size: 11px; text-align: left;">
+                            <th>Cari</th>
+                            <th>Tür</th>
+                            <th>İşlem</th>
+                            <th>Vade</th>
+                            <th>Tutar</th>
+                            <th>Borçlu</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cs in cek_senet_listesi %}
+                        <tr style="font-size: 11px; border-bottom: 1px solid #EEE;">
+                            <td>{{ cs['restoran_adi'] }}</td>
+                            <td>{{ cs['evrak_turu'] }}</td>
+                            <td>{{ cs['islem_turu'] }}</td>
+                            <td>{{ cs['vade_tarihi'] }}</td>
+                            <td>{{ cs['tutar'] | trpara }}</td>
+                            <td>{{ cs['asil_borclu'] }}</td>
+                            <td>{{ cs['durum'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="win-footer" style="padding: 5px; background: #E6E6E6; border-top: 1px solid #ACACAC;">
+                <button class="win-btn" onclick="openCekModal()">Yeni Evrak Ekle (F2)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="cekModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center;">
+    <div style="background:white; padding:20px; width:400px; border:1px solid #ACACAC;">
+        <h3>Yeni Çek / Senet</h3>
+        <form method="POST">
+            <select name="cari_id" required style="width:100%; margin-bottom:5px;">
+                {% for cari in cariler %}
+                <option value="{{ cari['id'] }}">{{ cari['restoran_adi'] }}</option>
+                {% endfor %}
+            </select>
+            <select name="evrak_turu" style="width:100%; margin-bottom:5px;">
+                <option value="Çek">Çek</option>
+                <option value="Senet">Senet</option>
+            </select>
+            <select name="islem_turu" style="width:100%; margin-bottom:5px;">
+                <option value="Alınan">Alınan</option>
+                <option value="Verilen">Verilen</option>
+            </select>
+            <input type="date" name="vade_tarihi" required style="width:100%; margin-bottom:5px;">
+            <input type="number" step="0.01" name="tutar" placeholder="Tutar" required style="width:100%; margin-bottom:5px;">
+            <input type="text" name="asil_borclu" placeholder="Asıl Borçlu" required style="width:100%; margin-bottom:5px;">
+            <button type="submit" class="win-btn">Kaydet</button>
+            <button type="button" onclick="closeCekModal()" class="win-btn">İptal</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openCekModal() { document.getElementById('cekModal').style.display = 'flex'; }
+function closeCekModal() { document.getElementById('cekModal').style.display = 'none'; }
+</script>
+{% endblock %}

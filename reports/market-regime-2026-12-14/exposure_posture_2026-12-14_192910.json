@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-14T19:29:10.181132+00:00",
+  "exposure_ceiling_pct": 0,
+  "bias": "NEUTRAL",
+  "participation": "NARROW",
+  "recommendation": "CASH_PRIORITY",
+  "confidence": "LOW",
+  "composite_score": 0,
+  "component_scores": {
+    "uptrend_score": 30
+  },
+  "inputs_provided": [
+    "uptrend"
+  ],
+  "inputs_missing": [
+    "regime",
+    "top_risk",
+    "breadth",
+    "institutional",
+    "sector",
+    "theme",
+    "ftd"
+  ],
+  "rationale": "Narrow participation suggests fragile market structure. Missing critical inputs (breadth, regime, top_risk) reduce confidence. Capital preservation is the priority."
+}

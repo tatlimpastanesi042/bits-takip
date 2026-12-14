@@ -1,0 +1,29 @@
+name: BIST Sabah Raporu
+
+on:
+  schedule:
+    - cron: '30 5 * * 1-5' # Hafta içi her gün sabah 08:30 TR saati (UTC 05:30)
+  workflow_dispatch: # Manuel test için
+
+jobs:
+  rapor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodlari Al
+        uses: actions/checkout@v4
+
+      - name: Python Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Bagimliliklari Yukle
+        run: |
+          pip install yfinance pandas requests
+
+      - name: Raporu Calistir ve Telegrama Gonder
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python bist_tara.py
