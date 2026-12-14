@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
 import re
 from datetime import datetime
+from security.assistant import parse_smart_command
 
 app = Flask(__name__)
 app.secret_key = 'adg_erp_secret_key'
@@ -129,6 +130,29 @@ def tablo_guncelle():
             if not bulundu:
                 eslesmeyen += 1
 
+    # Çek/Senet Tablosu
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS cek_senet (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            cari_id INTEGER,
+            evrak_turu TEXT,
+            islem_turu TEXT,
+            vade_tarihi DATE,
+            tutar REAL,
+            asil_borclu TEXT,
+            durum TEXT,
+            FOREIGN KEY(cari_id) REFERENCES cariler(id)
+        )
+    """)
+    # Üretim Reçete Tablosu
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS uretim_recete (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            urun_adi TEXT,
+            malzeme_listesi TEXT,
+            maliyet REAL
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -142,8 +166,10 @@ def index():
     stok_sayisi = conn.execute("SELECT COUNT(*) FROM stoklar").fetchone()[0]
     toplam_satis = conn.execute("SELECT SUM(toplam_tutar) FROM satislar WHERE fatura_turu = 'Satış Faturası'").fetchone()[0] or 0.0
     toplam_tahsilat = conn.execute("SELECT SUM(tutar) FROM kasa WHERE islem_turu = 'GİRİŞ (Tahsilat)'").fetchone()[0] or 0.0
+    toplam_alacak = conn.execute("SELECT SUM(bakiye) FROM cariler WHERE bakiye > 0").fetchone()[0] or 0.0
+    toplam_borc = conn.execute("SELECT SUM(bakiye) FROM cariler WHERE bakiye < 0").fetchone()[0] or 0.0
     conn.close()
-    return render_template('index.html', cari_sayisi=cari_sayisi, stok_sayisi=stok_sayisi, toplam_satis=toplam_satis, toplam_tahsilat=toplam_tahsilat)
+    return render_template('index.html', cari_sayisi=cari_sayisi, stok_sayisi=stok_sayisi, toplam_satis=toplam_satis, toplam_tahsilat=toplam_tahsilat, toplam_alacak=toplam_alacak, toplam_borc=toplam_borc)
 
 # 2. Cari Yönetimi
 @app.route('/cariler', methods=['GET', 'POST'])
@@ -165,7 +191,50 @@ def cariler():
     conn.close()
     return render_template('cariler.html', cariler=cariler_listesi)
 
+@app.route('/smart_assistant', methods=['POST'])
+def smart_assistant():
+    command = request.form.get('command', '')
+    result = parse_smart_command(command)
+
+    if result.get("status") == "error":
+        flash(result.get("message", "Komut işlenemedi."), "error")
+    else:
+        conn = get_db()
+        if result["action"] == "create_cari":
+            conn.execute("INSERT INTO cariler (restoran_adi) VALUES (?)", (result["cari_adi"],))
+            conn.commit()
+            flash(f"Cari '{result['cari_adi']}' başarıyla oluşturuldu.", "success")
+        elif result["action"] == "create_fatura":
+            # Basit bir satış işlemi (stok, fatura vb. karmaşık olabilir, basitleştiriyoruz)
+            # cari adından id bul
+            cari = conn.execute("SELECT id FROM cariler WHERE restoran_adi = ?", (result["cari_adi"],)).fetchone()
+            if cari:
+                conn.execute("INSERT INTO satislar (cari_id, aciklama, toplam_tutar) VALUES (?, ?, ?)",
+                             (cari['id'], f"{result['miktar']} adet {result['urun']}", float(result['tutar'])))
+                conn.commit()
+                flash(f"Fatura başarıyla oluşturuldu.", "success")
+            else:
+                flash(f"Cari '{result['cari_adi']}' bulunamadı.", "error")
+        conn.close()
+    return redirect(url_for('index'))
+
 @app.route('/cari_duzenle/<int:cari_id>', methods=['POST'])
+def cari_duzenle(cari_id):
+    conn = get_db()
+    grup = request.form.get('grup', 'MÜŞTERİ')
+    restoran_adi = request.form.get('restoran_adi', '').strip()
+    yetkili_kisi = request.form.get('yetkili_kisi', '')
+    telefon = request.form.get('telefon', '')
+    vergi_no = request.form.get('vergi_no', '')
+    adres = request.form.get('adres', '')
+
+    if restoran_adi:
+        conn.execute("UPDATE cariler SET grup = ?, restoran_adi = ?, yetkili_kisi = ?, telefon = ?, vergi_no = ?, adres = ? WHERE id = ?",
+                     (grup, restoran_adi, yetkili_kisi, telefon, vergi_no, adres, cari_id))
+        conn.commit()
+    conn.close()
+    return redirect(url_for('cariler'))
+
 def cari_duzenle(cari_id):
     conn = get_db()
     grup = request.form.get('grup', 'MÜŞTERİ')
@@ -253,7 +322,7 @@ def api_cari_hareketleri(cari_id):
             'tarih': k['tarih'],
             'evrak_no': k['evrak_no'],
             'vade': k['vade'],
-            'odeme_sekli': k['odeme_sekli'],
+            'odeme_sekli': k['odeme_tipi'],
             'aciklama': k['aciklama'],
             'borc': k['borc'],
             'alacak': k['alacak']
@@ -835,6 +904,45 @@ def gelir_gider():
 
     conn.close()
     return render_template('gelir_gider.html', gider_kalemleri=gider_kalemleri, kasa_hareketleri=kasa_hareketleri, toplam_giris=toplam_giris, toplam_cikis=toplam_cikis, net_bakiye=net_bakiye)
+
+# 9. Çek / Senet Modülü
+@app.route('/cek_senet', methods=['GET', 'POST'])
+def cek_senet():
+    conn = get_db()
+    if request.method == 'POST':
+        cari_id = request.form.get('cari_id')
+        evrak_turu = request.form.get('evrak_turu')
+        islem_turu = request.form.get('islem_turu')
+        vade_tarihi = request.form.get('vade_tarihi')
+        tutar = request.form.get('tutar')
+        asil_borclu = request.form.get('asil_borclu')
+        durum = 'Portföyde'
+        conn.execute("INSERT INTO cek_senet (cari_id, evrak_turu, islem_turu, vade_tarihi, tutar, asil_borclu, durum) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                     (cari_id, evrak_turu, islem_turu, vade_tarihi, tutar, asil_borclu, durum))
+        conn.commit()
+        return redirect(url_for('cek_senet'))
+
+    cek_senet_listesi = conn.execute("SELECT cs.*, c.restoran_adi FROM cek_senet cs LEFT JOIN cariler c ON cs.cari_id = c.id ORDER BY cs.vade_tarihi ASC").fetchall()
+    cariler = conn.execute("SELECT id, restoran_adi FROM cariler ORDER BY restoran_adi ASC").fetchall()
+    conn.close()
+    return render_template('cek_senet.html', cek_senet_listesi=cek_senet_listesi, cariler=cariler)
+
+# 10. Üretim Modülü
+@app.route('/uretim', methods=['GET', 'POST'])
+def uretim():
+    conn = get_db()
+    if request.method == 'POST':
+        urun_adi = request.form.get('urun_adi')
+        malzeme_listesi = request.form.get('malzeme_listesi')
+        maliyet = float(request.form.get('maliyet') or 0)
+        conn.execute("INSERT INTO uretim_recete (urun_adi, malzeme_listesi, maliyet) VALUES (?, ?, ?)",
+                     (urun_adi, malzeme_listesi, maliyet))
+        conn.commit()
+        return redirect(url_for('uretim'))
+
+    receteler = conn.execute("SELECT * FROM uretim_recete ORDER BY urun_adi ASC").fetchall()
+    conn.close()
+    return render_template('uretim.html', receteler=receteler)
 
 if __name__ == '__main__':
     app.run(debug=False, port=5000)
