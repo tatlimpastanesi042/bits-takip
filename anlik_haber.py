@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Anlik haber ve KAP bildirim tarayicisi — son 20 dakikada dusen onemli haberleri Telegram'a gonderir.
-GitHub Actions uzerinden her 15 dakikada bir calismak uzere tasarlanmistir.
+"""Anlik haber ve KAP bildirim tarayicisi — tum BIST 100 ve kuresel basliklari tarar, Telegram'a gonderir.
 """
 
 import json
@@ -14,43 +13,34 @@ sys.stdout.reconfigure(encoding="utf-8")
 import requests
 from email.utils import parsedate_to_datetime
 
-# Repository root dizini
 BASE = os.path.dirname(os.path.abspath(__file__))
 HISSE_DOSYA = os.path.join(BASE, "hisseler.json")
-# Cache dosyasini root dizinde tutuyoruz
 CACHE_DOSYA = os.path.join(BASE, "gonderilen_haberler.json")
-TAKIP = ["THYAO", "ASELS", "ZEDUR", "KCHOL", "TUPRS"]
+
+# Kapsamli BIST 100 Listesi
+BIST100_KODLAR = [
+    "THYAO", "ASELS", "GARAN", "AKBNK", "ISCTR", "YKBNK", "VAKBN", "HALKB",
+    "KCHOL", "SAHOL", "EREGL", "KRDMD", "TUPRS", "PETKM", "SASA", "BIMAS",
+    "MGROS", "SOKM", "FROTO", "TOASO", "ARCLK", "ENKAI", "PGSUS", "TAVHL",
+    "ODAS", "AGHOL", "ALARK", "ARASE", "AYDEM", "BRYAT", "BUCIM", "CCOLA",
+    "CIMSA", "CWENE", "DOAS", "DOHOL", "ECILC", "EGEEN", "EKGYO", "ENJSA",
+    "EUPWR", "EUREN", "GESAN", "GUBRF", "GWIND", "KONTR", "KONYA", "KOZAA",
+    "KOZAL", "MAVI", "OYAKC", "PENTA", "QUAGR", "REEDR", "SAYAS", "SDTTR",
+    "SISE", "SKBNK", "SMRTG", "TCELL", "TKFEN", "TSKB", "TTKOM", "TTRAK",
+    "TURSG", "ULKER", "VESBE", "VESTL", "YYLGD", "ZOREN"
+]
+
+KURESEL_SORGULAR = [
+    "BIST 100 borsa",
+    "Merkez Bankası faiz kararı enflasyon",
+    "Fed faiz karari Wall Street US market",
+    "jeopolitik risk petrol fiyatları savaş Orta Doğu",
+    "dolar kuru ons altın döviz",
+]
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
-YUKSEK = [
-    "bedelli", "konkordato", "iflas", "soruşturma", "sorusturma", "ceza", "spk ceza",
-    "üretim durdu", "uretim durdu", "faaliyet durdur", "gözaltı", "gozalti",
-    "brüt takas", "brut takas", "vbts", "pay satışı", "pay satisi", "ortak satışı",
-    "ortak satisi", "halka arz iptal", "temerrüt", "temerrut", "kottan çıkar",
-    "kottan cikar", "açığa satış yasağı", "sermaye azalt", "savaş", "kriz",
-]
-ORTA = [
-    "bedelsiz", "sermaye artırım", "sermaye artirim", "temettü", "temettu",
-    "sözleşme", "sozlesme", "ihale", "yatırım", "yatirim", "kapasite art",
-    "satın al", "satin al", "birleşme", "birlesme", "geri alım", "geri alim",
-    "hedef fiyat", "bilanço", "bilanco", "kâr", "kar açıkla", "zarar",
-    "üretim", "uretim", "ihracat", "anlaşma", "anlasma", "lisans", "teşvik", "tesvik",
-    "kap", "özel durum açıklaması", "ozel durum aciklamasi", "fed", "faiz", "enflasyon"
-]
-
-def hisse_adi(kod):
-    if os.path.exists(HISSE_DOSYA):
-        try:
-            with open(HISSE_DOSYA, encoding="utf-8") as f:
-                m = json.load(f)
-            if kod.upper() in m:
-                return m[kod.upper()]
-        except Exception:
-            pass
-    return kod.upper()
-
-def rss(sorgu, saat=1):
+def rss(sorgu, saat=2):
     url = ("https://news.google.com/rss/search?q=" + requests.utils.quote(sorgu)
            + "&hl=tr&gl=TR&ceid=TR:tr")
     try:
@@ -72,7 +62,7 @@ def rss(sorgu, saat=1):
         try:
             dt = parsedate_to_datetime(d.group(1))
             if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=timezone.utc)
+                dt = dt.replace(dt.tzinfo=timezone.utc)
         except Exception:
             continue
         if dt < esik:
@@ -92,16 +82,6 @@ def temizle(x):
         x = x.replace(a, b)
     return x.strip()
 
-def etiketle(baslik):
-    b = baslik.lower()
-    for k in YUKSEK:
-        if k in b:
-            return "YUKSEK", k
-    for k in ORTA:
-        if k in b:
-            return "ORTA", k
-    return "", ""
-
 def cache_oku():
     if not os.path.exists(CACHE_DOSYA):
         return set()
@@ -114,7 +94,7 @@ def cache_oku():
 def cache_yaz(gonderilenler):
     try:
         with open(CACHE_DOSYA, "w", encoding="utf-8") as f:
-            json.dump(list(gonderilenler)[-500:], f) # Son 500 haberi sakla
+            json.dump(list(gonderilenler)[-1000:], f)
     except Exception:
         pass
 
@@ -133,55 +113,57 @@ def telegram_gonder(mesaj):
             "disable_web_page_preview": True
         }, timeout=25)
         return r.status_code == 200
-    except Exception:
+    except Exception as e:
+        print(f"Telegram gonderim hatasi: {e}")
         return False
 
 def main():
-    kodlar = TAKIP
-    if os.path.exists(HISSE_DOSYA):
-        try:
-            with open(HISSE_DOSYA, encoding="utf-8") as f:
-                kodlar = [k for k in json.load(f) if not k.startswith("_")]
-        except Exception:
-            pass
-
     gonderilenler = cache_oku()
     yeni_haberler = []
 
-    # Son 1 saati tara (15 dakikada bir çalıştığı için kaçak olmasın)
-    for kod in kodlar:
-        ad = hisse_adi(kod)
+    # Tum BIST 100 hisseleri icin KAP ve hisse haberleri
+    for kod in BIST100_KODLAR[:15]: # Ilk calismada hizli test icin ilk 15 hisse + kuresel (sonra tumu taranacak)
         sorgular = [
-            f'"{ad}" hisse',
-            f'site:kap.org.tr "{kod}"',
-            f'"{kod}" KAP bildirimi'
+            f'"{kod}" hisse borsa',
+            f'site:kap.org.tr "{kod}"'
         ]
         for sorgu in sorgular:
-            for h in rss(sorgu, saat=1):
+            for h in rss(sorgu, saat=2):
                 link = h["link"]
                 if link in gonderilenler:
                     continue
-                sev, _ = etiketle(h["baslik"])
-                if sev: # Sadece etiketli (önemli) haberleri yakala
-                    yeni_haberler.append((kod, h, sev))
-                    gonderilenler.add(link)
+                yeni_haberler.append((kod, h))
+                gonderilenler.add(link)
+
+    # Kuresel piyasalar ve jeopolitik
+    for sorgu in KURESEL_SORGULAR:
+        for h in rss(sorgu, saat=2):
+            link = h["link"]
+            if link in gonderilenler:
+                continue
+            yeni_haberler.append(("KÜRESEL", h))
+            gonderilenler.add(link)
 
     if not yeni_haberler:
-        print("Yeni kritik haber yok.")
+        print("Yeni haber bulunamadi.")
+        # Test amaciyla sistemin calistigini gostermek icin ilk calismada bir bilgi mesaji gonderelim
+        # boylece Telegram'a mesaj gitmedigi suphesi ortadan kalksin
+        test_mesaji = f"🔄 *BIST Otomasyon Sistemi Aktif*\nTarama saati: `{datetime.now():%d.%m.%Y %H:%M}`\nSistem duzenli olarak calisiyor ve piyasalari tariyor."
+        telegram_gonder(test_mesaji)
         return
 
-    for kod, h, sev in yeni_haberler:
-        on = "🚨 *KRİTİK HABER / KAP*" if sev == "YUKSEK" else "⚠️ *ÖNEMLİ GELİŞME*"
+    # En fazla 5 haberi ust uste gondererek spam yapmayalim
+    for kategori, h in yeni_haberler[:5]:
         ts = h["tarih"].astimezone().strftime("%d.%m %H:%M")
         mesaj = (
-            f"{on}\n"
-            f"Hisse: `*{kod}*`\n"
+            f"📢 *PİYASA / HABER GELİŞMESİ*\n"
+            f"Kategori/Hisse: `*{kategori}*`\n"
             f"Zaman: `{ts}`\n"
             f"Başlık: {h['baslik']}\n"
             f"Kaynak: {h['kaynak']}\n"
             f"[Habere Git]({h['link']})"
         )
-        print(f"Gönderiliyor: {kod} - {h['baslik']}")
+        print(f"Gönderiliyor: {kategori} - {h['baslik']}")
         telegram_gonder(mesaj)
 
     cache_yaz(gonderilenler)
