@@ -2,13 +2,12 @@ name: BIST Otomasyon Sistemi
 
 on:
   schedule:
-    - cron: '30 5 * * 1-5'    # Sabah 08:30 TR (05:30 UTC): 5'li BIST Seçki Raporu
+    - cron: '30 5 * * 1-5'    # Sabah 08:30 TR (05:30 UTC): BIST Seçki Raporu
     - cron: '*/15 6-15 * * 1-5' # Hafta içi 09:00 - 18:00 TR arası her 15 dakikada bir: Anlık KAP / Haber Tarama
   workflow_dispatch:
 
 jobs:
   bist_islem:
-
     runs-on: ubuntu-latest
     steps:
       - name: Kodlari Al
@@ -28,25 +27,26 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          # Hangi cron tetiklediyse veya manuel tetiklendiyse saat kontrolü ile çalıştır
           python -c "
-          from datetime import datetime
+          from datetime import datetime, timezone, timedelta
           import subprocess
-          import sys
+          import os
 
-          now = datetime.utcnow()
-          # UTC saat dilimi: 05:30 UTC civarı sabah raporu (±15dk tolerans)
-          if 5 <= now.hour <= 5 and 20 <= now.minute <= 50:
-              print('Sabah raporu çalıştırılıyor...')
-              subprocess.run(['python', 'bist_tara.py'], check=True)
+          # UTC saat dilimi
+          now_utc = datetime.now(timezone.utc)
+          # Türkiye saati (UTC+3)
+          now_tr = now_utc + timedelta(hours=3)
+
+          print(f'Mevcut TR Saati: {now_tr.strftime(\"%H:%M\")}')
+
+          # Eğer saat sabah 08:00 - 09:00 arasındaysa sabah raporunu çalıştır
+          if 8 <= now_tr.hour <= 9 and now_tr.minute <= 45:
+              print('Sabah raporu (bist_tara.py) çalıştırılıyor...')
+              subprocess.run(['python', 'bist_tara.py'], check=False)
           else:
-              print('Anlık haber/KAP taraması çalıştırılıyor...')
-              # bist-disiplin klasöründeki anlik_haber.py veya ana dizindeki
-              script_yolu = 'anlik_haber.py' if os.path.exists('anlik_haber.py') else 'C:/Users/Hp/Documents/Varsayılan Proje/bist-disiplin/anlik_haber.py'
-              # Eğer root klasörde yoksa kopyalayalım
-              if not os.path.exists('anlik_haber.py') and os.path.exists('../bist-disiplin/anlik_haber.py'):
-                  pass
+              print('Anlık haber/KAP taraması (anlik_haber.py) çalıştırılıyor...')
+              if os.path.exists('anlik_haber.py'):
+                  subprocess.run(['python', 'anlik_haber.py'], check=False)
+              else:
+                  print('anlik_haber.py bulunamadı!')
           "
-          # Alternatif doğrudan çalıştırma:
-          python bist_tara.py || true
-          python "C:/Users/Hp/Documents/Varsayılan Proje/bist-disiplin/anlik_haber.py" || true
