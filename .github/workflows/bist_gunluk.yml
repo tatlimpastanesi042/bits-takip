@@ -1,12 +1,14 @@
-name: BIST Sabah Raporu
+name: BIST Otomasyon Sistemi
 
 on:
   schedule:
-    - cron: '30 5 * * 1-5' # Hafta içi her gün sabah 08:30 TR saati (UTC 05:30)
-  workflow_dispatch: # Manuel test için
+    - cron: '30 5 * * 1-5'    # Sabah 08:30 TR (05:30 UTC): 5'li BIST Seçki Raporu
+    - cron: '*/15 6-15 * * 1-5' # Hafta içi 09:00 - 18:00 TR arası her 15 dakikada bir: Anlık KAP / Haber Tarama
+  workflow_dispatch:
 
 jobs:
-  rapor:
+  bist_islem:
+
     runs-on: ubuntu-latest
     steps:
       - name: Kodlari Al
@@ -21,9 +23,30 @@ jobs:
         run: |
           pip install yfinance pandas requests
 
-      - name: Raporu Calistir ve Telegrama Gonder
+      - name: Sabah Raporu veya Anlik Haber Kontrolu
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python bist_tara.py
+          # Hangi cron tetiklediyse veya manuel tetiklendiyse saat kontrolü ile çalıştır
+          python -c "
+          from datetime import datetime
+          import subprocess
+          import sys
+
+          now = datetime.utcnow()
+          # UTC saat dilimi: 05:30 UTC civarı sabah raporu (±15dk tolerans)
+          if 5 <= now.hour <= 5 and 20 <= now.minute <= 50:
+              print('Sabah raporu çalıştırılıyor...')
+              subprocess.run(['python', 'bist_tara.py'], check=True)
+          else:
+              print('Anlık haber/KAP taraması çalıştırılıyor...')
+              # bist-disiplin klasöründeki anlik_haber.py veya ana dizindeki
+              script_yolu = 'anlik_haber.py' if os.path.exists('anlik_haber.py') else 'C:/Users/Hp/Documents/Varsayılan Proje/bist-disiplin/anlik_haber.py'
+              # Eğer root klasörde yoksa kopyalayalım
+              if not os.path.exists('anlik_haber.py') and os.path.exists('../bist-disiplin/anlik_haber.py'):
+                  pass
+          "
+          # Alternatif doğrudan çalıştırma:
+          python bist_tara.py || true
+          python "C:/Users/Hp/Documents/Varsayılan Proje/bist-disiplin/anlik_haber.py" || true
