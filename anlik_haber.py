@@ -62,7 +62,7 @@ def rss(sorgu, saat=2):
         try:
             dt = parsedate_to_datetime(d.group(1))
             if dt.tzinfo is None:
-                dt = dt.replace(dt.tzinfo=timezone.utc)
+                dt = dt.replace(tzinfo=timezone.utc)
         except Exception:
             continue
         if dt < esik:

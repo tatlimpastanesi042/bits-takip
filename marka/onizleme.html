@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tatlım Tarihin Tadı — Çini Desenli Logo Konseptleri</title>
+<meta name="claude:search" content="Tatlım Tarihin Tadı çini desenli logo konseptleri İznik Selçuklu motifli sac arası." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Marck+Script&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FDFBF7;
+    --surface: #F5EFEB;
+    --surface-card: #FFFFFF;
+    --fg: #2C221E;
+    --fg-muted: #7A695D;
+    --border: #E6D8CC;
+    --bordo: #6B1D2F;
+    --amber: #D97706;
+    --koz-atesi: #E85D04;
+    --bakır: #C27838;
+    --altin: #D99B26;
+    --cini-turkuaz: #007A78;
+    --cini-mavi: #0055A5;
+    --shadow: rgba(107, 29, 47, 0.08);
+    --badge-bg: #FBF7F0;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1C1513;
+      --surface: #261D1A;
+      --surface-card: #302521;
+      --fg: #F7F3EE;
+      --fg-muted: #C4B5A8;
+      --border: #4A3A33;
+      --bordo: #A83852;
+      --amber: #F59E0B;
+      --koz-atesi: #F97316;
+      --bakır: #E08E45;
+      --altin: #F59E0B;
+      --cini-turkuaz: #00A3A1;
+      --cini-mavi: #3385FF;
+      --shadow: rgba(0, 0, 0, 0.4);
+      --badge-bg: #241A17;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #1C1513;
+    --surface: #261D1A;
+    --surface-card: #302521;
+    --fg: #F7F3EE;
+    --fg-muted: #C4B5A8;
+    --border: #4A3A33;
+    --bordo: #A83852;
+    --amber: #F59E0B;
+    --koz-atesi: #F97316;
+    --bakır: #E08E45;
+    --altin: #F59E0B;
+    --cini-turkuaz: #00A3A1;
+    --cini-mavi: #3385FF;
+    --shadow: rgba(0, 0, 0, 0.4);
+    --badge-bg: #241A17;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 2rem;
+    line-height: 1.6;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2rem;
+  }
+
+  .brand-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--bordo);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .brand-subtitle {
+    font-size: 1.1rem;
+    color: var(--fg-muted);
+    max-width: 800px;
+    margin: 0 auto 1.5rem auto;
+  }
+
+  .theme-toggle {
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 0.5rem 1.25rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 4px var(--shadow);
+    transition: all 0.2s;
+  }
+  .theme-toggle:hover {
+    border-color: var(--bordo);
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    color: var(--fg);
+  }
+
+  .concepts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .concept-box {
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 6px 20px var(--shadow);
+  }
+
+  .concept-header {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+  }
+
+  .concept-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    color: var(--bordo);
+    margin-bottom: 0.5rem;
+  }
+
+  .concept-desc {
+    font-size: 0.95rem;
+    color: var(--fg-muted);
+    max-width: 750px;
+  }
+
+  .variants-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .variant-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .variant-card.light-bg {
+    background: #FDFBF7;
+    color: #2C221E;
+  }
+
+  .variant-card.dark-bg {
+    background: #1C1513;
+    color: #F7F3EE;
+  }
+
+  .variant-card.mono-bg {
+    background: #F4EFEB;
+    color: #1C1513;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .variant-card.mono-bg {
+      background: #2D221F;
+      color: #F7F3EE;
+    }
+  }
+  :root[data-theme="dark"] .variant-card.mono-bg {
+    background: #2D221F;
+    color: #F7F3EE;
+  }
+
+  .variant-tag {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    opacity: 0.7;
+    z-index: 10;
+  }
+
+  /* Çini Desen Doku (Subtle) */
+  .cini-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+    background-image: radial-gradient(circle at 50% 50%, var(--cini-turkuaz) 2px, transparent 2px);
+    background-size: 40px 40px;
+  }
+
+  .badge-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    margin-bottom: 3rem;
+    text-align: center;
+  }
+
+  .badge-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.25rem;
+    background: var(--badge-bg);
+    border: 2px solid var(--bakır);
+    padding: 1.25rem 2.5rem;
+    border-radius: 12px;
+    margin-top: 1.25rem;
+    box-shadow: 0 4px 12px var(--shadow);
+  }
+
+  .badge-text {
+    text-align: left;
+  }
+
+  .badge-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--bordo);
+  }
+
+  .badge-sub {
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1 class="brand-title">TATLIM — TARİHİN TADI</h1>
+    <p class="brand-subtitle">İznik Çinisi İle Harmanlanmış, Köz Ateşi Sıcaklığında Tescilli Konya Markası</p>
+    <button class="theme-toggle" onclick="toggleTheme()">Tema Değiştir (Açık / Koyu)</button>
+  </header>
+
+  <!-- KONSEPTLER -->
+  <section class="concepts-container">
+
+    <!-- KONSEPT A: T.T.T + ÇİNİ DOKU (YATAY) -->
+    <div class="concept-box">
+      <div class="concept-header">
+        <h3 class="concept-title">Konsept A: Çini Doku Fonlu Yatay Formasyon</h3>
+        <p class="concept-desc">Arka planda çok hafif (opaklığı düşürülmüş) İznik çini deseni dokusu. Üzerinde Selçuklu yıldızı çerçevesi, közde pişme sembolü ve **T.T.T** monogramı. Yanda fırça yazısı *"Tatlım"* ve serif *"TARİHİN TADI"*.</p>
+      </div>
+      <div class="variants-grid">
+        <!-- Açık Zemin -->
+        <div class="variant-card light-bg">
+          <div class="cini-bg"></div>
+          <span class="variant-tag">Açık Zemin</span>
+          <svg width="280" height="90" viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg" style="z-index: 5;">
+            <!-- Selçuklu Yıldızı Çerçeve (Sol) -->
+            <g transform="translate(50, 50)">
+              <rect x="-32" y="-32" width="64" height="64" fill="none" stroke="#6B1D2F" stroke-width="2.5" transform="rotate(0)"/>
+              <rect x="-32" y="-32" width="64" height="64" fill="none" stroke="#007A78" stroke-width="2" transform="rotate(45)"/>
+              <!-- İç sac sembolü -->
+              <circle cx="-6" cy="-22" r="1.5" fill="#E85D04"/><circle cx="0" cy="-24" r="1.5" fill="#E85D04"/><circle cx="6" cy="-22" r="1.5" fill="#E85D04"/>
+              <path d="M -16 -16 Q 0 -22 16 -16" fill="none" stroke="#6B1D2F" stroke-width="3" stroke-linecap="round"/>
+              <rect x="-18" y="-8" width="36" height="16" rx="3" fill="#FDF5E6" stroke="#D99B26" stroke-width="1.2"/>
+              <text x="0" y="5" font-family="'Cormorant Garamond', serif" font-size="14" font-weight="700" fill="#6B1D2F" text-anchor="middle" letter-spacing="1">T.T.T</text>
+              <path d="M -16 10 Q 0 16 16 10" fill="none" stroke="#6B1D2F" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="-6" cy="18" r="1.5" fill="#E85D04"/><circle cx="0" cy="20" r="1.5" fill="#E85D04"/><circle cx="6" cy="18" r="1.5" fill="#E85D04"/>
+            </g>
+            <text x="110" y="45" font-family="'Marck Script', cursive" font-size="42" font-weight="700" fill="#6B1D2F">Tatlım</text>
+            <text x="113" y="72" font-family="'Cormorant Garamond', serif" font-size="13" font-weight="700" fill="#C27838" letter-spacing="4">TARİHİN TADI</text>
+          </svg>
+        </div>
+        <!-- Koyu Zemin -->
+        <div class="variant-card dark-bg">
+          <div class="cini-bg"></div>
+          <span class="variant-tag">Koyu Zemin</span>
+          <svg width="280" height="90" viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg" style="z-index: 5;">
+            <g transform="translate(50, 50)">
+              <rect x="-32" y="-32" width="64" height="64" fill="none" stroke="#A83852" stroke-width="2.5" transform="rotate(0)"/>
+              <rect x="-32" y="-32" width="64" height="64" fill="none" stroke="#00A3A1" stroke-width="2" transform="rotate(45)"/>
+              <circle cx="-6" cy="-22" r="1.5" fill="#F97316"/><circle cx="0" cy="-24" r="1.5" fill="#F97316"/><circle cx="6" cy="-22" r="1.5" fill="#F97316"/>
+              <path d="M -16 -16 Q 0 -22 16 -16" fill="none" stroke="#A83852" stroke-width="3" stroke-linecap="round"/>
+              <rect x="-18" y="-8" width="36" height="16" rx="3" fill="#261D1A" stroke="#F59E0B" stroke-width="1.2"/>
+              <text x="0" y="5" font-family="'Cormorant Garamond', serif" font-size="14" font-weight="700" fill="#F7F3EE" text-anchor="middle" letter-spacing="1">T.T.T</text>
+              <path d="M -16 10 Q 0 16 16 10" fill="none" stroke="#A83852" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="-6" cy="18" r="1.5" fill="#F97316"/><circle cx="0" cy="20" r="1.5" fill="#F97316"/><circle cx="6" cy="18" r="1.5" fill="#F97316"/>
+            </g>
+            <text x="110" y="45" font-family="'Marck Script', cursive" font-size="42" font-weight="700" fill="#F7F3EE">Tatlım</text>
+            <text x="113" y="72" font-family="'Cormorant Garamond', serif" font-size="13" font-weight="700" fill="#E08E45" letter-spacing="4">TARİHİN TADI</text>
+          </svg>
+        </div>
+        <!-- Tek Renk -->
+        <div class="variant-card mono-bg">
+          <div class="cini-bg"></div>
+          <span class="variant-tag">Tek Renk</span>
+          <svg width="280" height="90" viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg" style="z-index: 5;">
+            <g transform="translate(50, 50)">
+              <rect x="-32" y="-32" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(0)"/>
+              <rect x="-32" y="-32" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(45)" opacity="0.6"/>
+              <circle cx="-6" cy="-22" r="1.5" fill="currentColor"/><circle cx="0" cy="-24" r="1.5" fill="currentColor"/><circle cx="6" cy="-22" r="1.5" fill="currentColor"/>
+              <path d="M -16 -16 Q 0 -22 16 -16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <rect x="-18" y="-8" width="36" height="16" rx="3" fill="transparent" stroke="currentColor" stroke-width="1.2"/>
+              <text x="0" y="5" font-family="'Cormorant Garamond', serif" font-size="14" font-weight="700" fill="currentColor" text-anchor="middle" letter-spacing="1">T.T.T</text>
+              <path d="M -16 10 Q 0 16 16 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="-6" cy="18" r="1.5" fill="currentColor"/><circle cx="0" cy="20" r="1.5" fill="currentColor"/><circle cx="6" cy="18" r="1.5" fill="currentColor"/>
+            </g>
+            <text x="110" y="45" font-family="'Marck Script', cursive" font-size="42" font-weight="700" fill="currentColor">Tatlım</text>
+            <text x="113" y="72" font-family="'Cormorant Garamond', serif" font-size="13" font-weight="700" fill="currentColor" letter-spacing="4" opacity="0.8">TARİHİN TADI</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- KONSEPT B: T.T.T TAÇ KAPI & ÇİNİ DOKU (DİKEY) -->
+    <div class="concept-box">
+      <div class="concept-header">
+        <h3 class="concept-title">Konsept B: Çinili Taç Kapı Mührü (Dikey)</h3>
+        <p class="concept-desc">Dikey taç kapı çerçevesi, arkada hafif çini dokusu. İçte köz ve sac sembolü, merkezde **T.T.T** monogramı. Alt kısımda zarif fırça yazısı *"Tatlım"* ve serif *"TARİHİN TADI"*.</p>
+      </div>
+      <div class="variants-grid">
+        <!-- Açık Zemin -->
+        <div class="variant-card light-bg" style="min-height: 290px;">
+          <div class="cini-bg"></div>
+          <span class="variant-tag">Açık Zemin</span>
+          <svg width="190" height="220" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="z-index: 5;">
+            <g transform="translate(100, 60)">
+              <path d="M -32 24 L -32 -8 Q -32 -42 0 -48 Q 32 -42 32 -8 L 32 24 Z" fill="none" stroke="#6B1D2F" stroke-width="3"/>
+              <circle cx="0" cy="-42" r="2" fill="#E85D04"/>
+              <text x="0" y="-8" font-family="'Cormorant Garamond', serif" font-size="15" font-weight="700" fill="#6B1D2F" text-anchor="middle" letter-spacing="1">T.T.T</text>
+              <path d="M -14 3 Q 0 -1 14 3" fill="none" stroke="#D99B26" stroke-width="2" stroke-linecap="round"/>
+              <path d="M -14 11 Q 0 15 14 11" fill="none" stroke="#D99B26" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="0" cy="20" r="2" fill="#E85D04"/>
+            </g>
+            <text x="100" y="155" font-family="'Marck Script', cursive" font-size="44" font-weight="700" fill="#6B1D2F" text-anchor="middle">Tatlım</text>
+            <text x="100" y="190" font-family="'Cormorant Garamond', serif" font-size="12" font-weight="700" fill="#C27838" letter-spacing="5" text-anchor="middle">TARİHİN TADI</text>
+          </svg>
+        </div>
+        <!-- Koyu Zemin -->
+        <div class="variant-card dark-bg" style="min-height: 290px;">
+          <div class="cini-bg"></div>
+          <span class="variant-tag">Koyu Zemin</span>
+          <svg width="190" height="220" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="z-index: 5;">
+            <g transform="translate(100, 60)">
+              <path d="M -32 24 L -32 -8 Q -32 -42 0 -48 Q 32 -42 32 -8 L 32 24 Z" fill="none" stroke="#A83852" stroke-width="3"/>
+              <circle cx="0" cy="-42" r="2" fill="#F97316"/>
+              <text x="0" y="-8" font-family="'Cormorant Garamond', serif" font-size="15" font-weight="700" fill="#F7F3EE" text-anchor="middle" letter-spacing="1">T.T.T</text>
+              <path d="M -14 3 Q 0 -1 14 3" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+              <path d="M -14 11 Q 0 15 14 11" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="0" cy="20" r="2" fill="#F97316"/>
+            </g>
+            <text x="100" y="155" font-family="'Marck Script', cursive" font-size="44" font-weight="700" fill="#F7F3EE" text-anchor="middle">Tatlım</text>
+            <text x="100" y="190" font-family="'Cormorant Garamond', serif" font-size="12" font-weight="700" fill="#E08E45" letter-spacing="5" text-anchor="middle">TARİHİN TADI</text>
+          </svg>
+        </div>
+        <!-- Tek Renk -->
+        <div class="variant-card mono-bg" style="min-height: 290px;">
+          <div class="cini-bg"></div>
+          <span class="variant-tag">Tek Renk</span>
+          <svg width="190" height="220" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="z-index: 5;">
+            <g transform="translate(100, 60)">
+              <path d="M -32 24 L -32 -8 Q -32 -42 0 -48 Q 32 -42 32 -8 L 32 24 Z" fill="none" stroke="currentColor" stroke-width="3"/>
+              <circle cx="0" cy="-42" r="2" fill="currentColor"/>
+              <text x="0" y="-8" font-family="'Cormorant Garamond', serif" font-size="15" font-weight="700" fill="currentColor" text-anchor="middle" letter-spacing="1">T.T.T</text>
+              <path d="M -14 3 Q 0 -1 14 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M -14 11 Q 0 15 14 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="0" cy="20" r="2" fill="currentColor"/>
+            </g>
+            <text x="100" y="155" font-family="'Marck Script', cursive" font-size="44" font-weight="700" fill="currentColor" text-anchor="middle">Tatlım</text>
+            <text x="100" y="190" font-family="'Cormorant Garamond', serif" font-size="12" font-weight="700" fill="currentColor" letter-spacing="5" text-anchor="middle" opacity="0.85">TARİHİN TADI</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- KONSEPT C: ÇİNİLİ MÜHÜR -->
+    <div class="concept-box">
+      <div class="concept-header">
+        <h3 class="concept-title">Konsept C: Çinili Kadim Mühür</h3>
+        <p class="concept-desc">Dış çerçevede çini bordür. Merkezde **T.T.T** monogramı, pişirme çizgileri ve çevreleyen *"KONYA • TARİHİN TADI"* yazısı.</p>
+      </div>
+      <div class="variants-grid">
+        <!-- Açık Zemin -->
+        <div class="variant-card light-bg" style="min-height: 290px;">
+          <div class="cini-bg"></div>
+          <span class="variant-tag">Açık Zemin</span>
+          <svg width="190" height="190" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="z-index: 5;">
+            <circle cx="100" cy="100" r="88" fill="none" stroke="#6B1D2F" stroke-width="3"/>
+            <g transform="translate(100, 68)">
+              <text x="0" y="-2" font-family="'Cormorant Garamond', serif" font-size="18" font-weight="700" fill="#6B1D2F" text-anchor="middle" letter-spacing="1.5">T.T.T</text>
+              <path d="M -12 6 Q 0 2 12 6" fill="none" stroke="#D99B26" stroke-width="2" stroke-linecap="round"/>
+              <path d="M -12 13 Q 0 17 12 13" fill="none" stroke="#D99B26" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <text x="100" y="125" font-family="'Marck Script', cursive" font-size="36" font-weight="700" fill="#6B1D2F" text-anchor="middle">Tatlım</text>
+            <text x="100" y="148" font-family="'Cormorant Garamond', serif" font-size="9" font-weight="700" fill="#C27838" letter-spacing="3" text-anchor="middle">TARİHİN TADI</text>
+            <text x="100" y="165" font-family="'Cormorant Garamond', serif" font-size="8" font-weight="600" fill="#E85D04" letter-spacing="2" text-anchor="middle">KONYA • 13. YY</text>
+          </svg>
+        </div>
+        <!-- Koyu Zemin -->
+        <div class="variant-card dark-bg" style="min-height: 290px;">
+          <div class="cini-bg"></div>
+          <span class="variant-tag">Koyu Zemin</span>
+          <svg width="190" height="190" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="z-index: 5;">
+            <circle cx="100" cy="100" r="88" fill="none" stroke="#A83852" stroke-width="3"/>
+            <g transform="translate(100, 68)">
+              <text x="0" y="-2" font-family="'Cormorant Garamond', serif" font-size="18" font-weight="700" fill="#F7F3EE" text-anchor="middle" letter-spacing="1.5">T.T.T</text>
+              <path d="M -12 6 Q 0 2 12 6" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+              <path d="M -12 13 Q 0 17 12 13" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <text x="100" y="125" font-family="'Marck Script', cursive" font-size="36" font-weight="700" fill="#F7F3EE" text-anchor="middle">Tatlım</text>
+            <text x="100" y="148" font-family="'Cormorant Garamond', serif" font-size="9" font-weight="700" fill="#E08E45" letter-spacing="3" text-anchor="middle">TARİHİN TADI</text>
+            <text x="100" y="165" font-family="'Cormorant Garamond', serif" font-size="8" font-weight="600" fill="#F97316" letter-spacing="2" text-anchor="middle">KONYA • 13. YY</text>
+          </svg>
+        </div>
+        <!-- Tek Renk -->
+        <div class="variant-card mono-bg" style="min-height: 290px;">
+          <div class="cini-bg"></div>
+          <span class="variant-tag">Tek Renk</span>
+          <svg width="190" height="190" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="z-index: 5;">
+            <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="3"/>
+            <g transform="translate(100, 68)">
+              <text x="0" y="-2" font-family="'Cormorant Garamond', serif" font-size="18" font-weight="700" fill="currentColor" text-anchor="middle" letter-spacing="1.5">T.T.T</text>
+              <path d="M -12 6 Q 0 2 12 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M -12 13 Q 0 17 12 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <text x="100" y="125" font-family="'Marck Script', cursive" font-size="36" font-weight="700" fill="currentColor" text-anchor="middle">Tatlım</text>
+            <text x="100" y="148" font-family="'Cormorant Garamond', serif" font-size="9" font-weight="700" fill="currentColor" letter-spacing="3" text-anchor="middle" opacity="0.85">TARİHİN TADI</text>
+            <text x="100" y="165" font-family="'Cormorant Garamond', serif" font-size="8" font-weight="600" fill="currentColor" letter-spacing="2" text-anchor="middle" opacity="0.75">KONYA • 13. YY</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- COĞRAFİ İŞARET ROZETİ -->
+  <section class="badge-section">
+    <h2 class="section-title" style="font-size: 1.5rem; margin-bottom: 0.5rem;">Coğrafi İşaret Güven Rozeti (Logodan Bağımsız)</h2>
+    <p class="badge-sub" style="margin-bottom: 1rem;">Restoran sunumlarında ve B2B kolilerde kullanılan resmi tescil etiketi.</p>
+    <div class="badge-preview">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--bakır)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      <div class="badge-text">
+        <div class="badge-title">Coğrafi İşaretli Konya Sac Arası</div>
+        <div class="badge-sub">Tescil No: 927 • 13. Yüzyıl Geleneksel Reçete</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>TATLIM — TARİHİN TADI (T.T.T) • Marka Kimliği Paketi (Aşama 1)</p>
+  </footer>
+</div>
+
+<script>
+  function toggleTheme() {
+    const root = document.documentElement;
+    const current = root.getAttribute('data-theme');
+    if (current === 'dark') {
+      root.setAttribute('data-theme', 'light');
+    } else {
+      root.setAttribute('data-theme', 'dark');
+    }
+  }
+</script>
+
+</body>
+</html>
