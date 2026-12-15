@@ -22,31 +22,13 @@ jobs:
         run: |
           pip install yfinance pandas requests
 
-      - name: Sabah Raporu veya Anlik Haber Kontrolu
+      - name: Telegram Baglanti Testi ve Tarama
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python -c "
-          from datetime import datetime, timezone, timedelta
-          import subprocess
-          import os
+          # Önce her çalıştırmada bağlantıyı test etmek için test scriptini çalıştıralım
+          python test_telegram.py
 
-          # UTC saat dilimi
-          now_utc = datetime.now(timezone.utc)
-          # Türkiye saati (UTC+3)
-          now_tr = now_utc + timedelta(hours=3)
-
-          print(f'Mevcut TR Saati: {now_tr.strftime(\"%H:%M\")}')
-
-          # Eğer saat sabah 08:00 - 09:00 arasındaysa sabah raporunu çalıştır
-          if 8 <= now_tr.hour <= 9 and now_tr.minute <= 45:
-              print('Sabah raporu (bist_tara.py) çalıştırılıyor...')
-              subprocess.run(['python', 'bist_tara.py'], check=False)
-          else:
-              print('Anlık haber/KAP taraması (anlik_haber.py) çalıştırılıyor...')
-              if os.path.exists('anlik_haber.py'):
-                  subprocess.run(['python', 'anlik_haber.py'], check=False)
-              else:
-                  print('anlik_haber.py bulunamadı!')
-          "
+          # Ardından anlık haber taramasını çalıştıralım
+          python anlik_haber.py
