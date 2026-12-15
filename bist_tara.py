@@ -74,15 +74,33 @@ def analiz_et(kod):
             return None
 
         closes = hist["Close"].dropna()
-        lows = hist["Low"].dropna()
+        volumes = hist["Volume"].dropna()
         last_price = float(closes.iloc[-1])
-        support_level = float(lows.tail(60).min())
+
+        ma20 = float(closes.rolling(20).mean().iloc[-1]) if len(closes) >= 20 else last_price
+        ma50 = float(closes.rolling(50).mean().iloc[-1]) if len(closes) >= 50 else last_price
+        ma200 = float(closes.rolling(200).mean().iloc[-1]) if len(closes) >= 200 else last_price
+
+        support_level = float(hist["Low"].tail(60).min())
+
+        vol_ratio = (float(volumes.tail(20).mean()) / float(volumes.tail(60).mean())) if len(volumes) >= 60 else 1.0
+
+        # Basit ve anlaşılır durum tespiti
+        if last_price > ma50 and last_price > ma200 and vol_ratio > 1.1:
+            durum = "🟢 Güçlü Yükseliş Trendinde ve Hacimli"
+        elif last_price <= support_level * 1.03:
+            durum = "🟡 Destek Bölgesinde (Tepki Arayabilir)"
+        elif last_price < ma50 and last_price < ma200:
+            durum = "🔴 Zayıf / Düşüş Trendinde (Dikkat)"
+        else:
+            durum = "⚪ Yatay / Kararsız Seyir"
 
         return {
             "hisse": kod.upper(),
             "son_fiyat": last_price,
             "net_kar_son3": [float(c_prev2), float(c_prev1), float(c_curr)],
             "destek_seviyesi": support_level,
+            "durum": durum,
         }
     except Exception:
         return None
@@ -91,7 +109,7 @@ def telegram_gonder(mesaj):
     token = os.environ.get("TELEGRAM_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
-        print("Telegram token veya chat_id eksik, mesaj gonderilemedi.")
+        print("Telegram token veya chat_id eksik, mesaj gönderilemedi.")
         return False
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     try:
@@ -136,13 +154,13 @@ def main():
     rapor_metni = []
     rapor_metni.append("*Sabaha Hazır BIST 5'li Seçki*")
     rapor_metni.append(f"Tarih: {datetime.now():%d.%m.%Y %H:%M}")
-    rapor_metni.append("_Kârı 3 çeyrektir büyüyen & borcu azalanlar_")
-    rapor_metni.append("*(Yatırım tavsiyesi değildir)*\n")
+    rapor_metni.append("_Kârı 3 çeyrektir büyüyen & borcu azalanlar_\n")
 
     for i, item in enumerate(top5, 1):
         karlar_milyon = [f"{k/1e6:,.1f}M" for k in item["net_kar_son3"]]
         rapor_metni.append(
             f"{i}. *{item['hisse']}* | Fiyat: `{item['son_fiyat']:,.2f} TL`\n"
+            f"   Durum: {item['durum']}\n"
             f"   Destek: `{item['destek_seviyesi']:,.2f} TL`\n"
             f"   Net Kâr (3ç): `{' -> '.join(karlar_milyon)}`\n"
         )
